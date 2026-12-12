@@ -1,0 +1,70 @@
+.valen-instalar {
+  width: 100%;
+  text-align: center;
+}
+.valen-instalar button, .valen-atualizar button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-2);
+  min-height: var(--alvo-mobile);
+  padding: 0 var(--espaco-3);
+  font: 600 0.875rem var(--fonte-interface);
+  border: 0;
+  border-radius: var(--raio-lg);
+  cursor: pointer;
+  color: var(--cor-primaria-texto);
+  background: transparent;
+}
+.valen-instalar button:hover, .valen-atualizar button:hover { background: var(--hover); }
+.valen-instalar button:focus-visible, .valen-atualizar button:focus-visible {
+  outline: 2px solid var(--borda-foco);
+  outline-offset: 2px;
+}
+.valen-instalar p {
+  margin: var(--espaco-1) auto var(--espaco-3);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--texto-secundario);
+  text-wrap: balance;
+}
+.bb-login .valen-instalar { margin-bottom: var(--espaco-3); text-align: left; }
+.valen-atualizar {
+  position: fixed;
+  z-index: 1000;
+  left: 50%;
+  transform: translateX(-50%);
+  top: calc(env(safe-area-inset-top, 0px) + var(--espaco-3));
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: var(--espaco-2);
+  width: max-content;
+  max-width: calc(100% - 24px);
+  padding: var(--espaco-2) var(--espaco-2) var(--espaco-2) var(--espaco-4);
+  border-radius: var(--raio-xl);
+  border: 1px solid var(--borda-sutil);
+  background: var(--fundo-superficie);
+  color: var(--texto-principal);
+  box-shadow: var(--elevacao-3);
+  font: 500 0.875rem var(--fonte-interface);
+}
+.valen-atualizar button:first-of-type {
+  background: var(--cor-primaria);
+  color: var(--texto-sobre-primaria);
+}
+.valen-atualizar button:last-child { min-width: var(--alvo-mobile); color: var(--texto-secundario); }
+.valen-atualizar button:disabled { cursor: wait; }
+@media (max-width: 480px) {
+  .valen-atualizar {
+    display: grid;
+    width: min(22rem, calc(100% - 24px));
+    grid-template-columns: 1fr auto;
+    gap: var(--espaco-1);
+    padding: var(--espaco-2);
+  }
+  .valen-atualizar span { padding-left: var(--espaco-2); }
+  .valen-atualizar button:last-child { grid-area: 1 / 2; }
+  .valen-atualizar button:first-of-type { grid-column: 1 / -1; }
+}

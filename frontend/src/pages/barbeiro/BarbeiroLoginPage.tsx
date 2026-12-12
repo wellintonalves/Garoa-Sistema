@@ -1,3 +1,4 @@
+import { InstalarValen } from '../../components/InstalarValen';
 import { useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { Eye, EyeSlash } from "@phosphor-icons/react";
@@ -60,6 +61,7 @@ export function BarbeiroLoginPage() {
         <p className="bb-login-intro">
           Sua agenda, seus atendimentos e suas comissões.
         </p>
+        <InstalarValen />
         {error && (
           <Notice error>
             {error}

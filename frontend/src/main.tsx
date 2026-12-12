@@ -1,3 +1,5 @@
+import './instalacao';
+import { AtualizarValen } from './components/AtualizarValen';
 // Entry point da aplicação React
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -21,5 +23,6 @@ observarSistema();
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <App />
+    <AtualizarValen />
   </StrictMode>
 );

@@ -9,7 +9,7 @@
   "scripts": {
     "dev": "vite",
     "lint:cores": "node ./scripts/lint-cores.js",
-    "build": "npm run lint:cores && tsc -b && vite build",
+    "build": "npm run lint:cores && tsc -b && vite build && node scripts/gerar-sw.mjs",
     "preview": "vite preview",
     "start": "serve dist -s -l tcp://0.0.0.0:${PORT:-4173}",
     "test": "vitest run",

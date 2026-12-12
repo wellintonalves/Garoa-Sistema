@@ -1,3 +1,4 @@
+import { InstalarValen } from '../../components/InstalarValen';
 import { LinksDocumentos } from '../../components/AceiteDocumentos';
 import { useState } from 'react';
 import { Envelope, Lock, WarningCircle, Eye, EyeSlash } from '@phosphor-icons/react';
@@ -124,7 +125,7 @@ export function ClienteLoginPrincipal() {
                 {referencia && <span style={{ fontSize: '0.65rem', opacity: 0.8 }}>Cód: {referencia}</span>}
               </div>
             </div>
-          ) : null}
+          ) : <InstalarValen />}
         </div>
 
         <form onSubmit={handleLogin} style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: 'var(--espaco-4)' }}>
