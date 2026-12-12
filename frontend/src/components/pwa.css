@@ -29,6 +29,30 @@
   text-wrap: balance;
 }
 .bb-login .valen-instalar { margin-bottom: var(--espaco-3); text-align: left; }
+/* Manter a ação ao alcance em notebooks com pouca altura. */
+@media (min-width: 768px) and (max-height: 810px) {
+  .menu-principal a.nav-item {
+    min-height: var(--alvo-desktop);
+    padding-block: 8px;
+  }
+}
+.valen-instalar-menu .nav-item {
+  width: 100%;
+  min-height: var(--alvo-mobile);
+  color: var(--cor-primaria-texto);
+  font-weight: 500;
+}
+.valen-instalar-menu button:focus-visible {
+  outline: 2px solid var(--borda-foco);
+  outline-offset: -3px;
+}
+.valen-instalar-menu p {
+  margin: 0;
+  padding: 0 var(--espaco-4) var(--espaco-3);
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--texto-secundario);
+}
 .valen-atualizar {
   position: fixed;
   z-index: 1000;

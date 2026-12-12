@@ -6,6 +6,7 @@ import {
   Users, UserCheck, Wallet, CaretLeft, CaretRight, SignOut,
   ChartBar, X, Gear, ChatCircle, Gift
 } from '@phosphor-icons/react';
+import { InstalarValen } from './InstalarValen';
 import { useAuth } from '../hooks/useAuth';
 import api from '../api/client';
 import { SeletorTemaCompacto } from './ui/SeletorTemaCompacto';
@@ -29,7 +30,6 @@ const menuItems = [
   { path: '/admin/vendas', label: 'Estoque', icon: Package },
   { path: '/admin/fidelidade', label: 'Fidelidade', icon: Gift },
   { path: '/admin/chat', label: 'Chat', icon: ChatCircle },
-  { path: '/admin/configuracoes', label: 'Configurações', icon: Gear },
 ];
 
 export function Sidebar({ mobileOpen, onCloseMobile, recolhido, onAlternarRecolhido }: SidebarProps) {
@@ -123,56 +123,75 @@ export function Sidebar({ mobileOpen, onCloseMobile, recolhido, onAlternarRecolh
         </div>
 
         {/* Menu — Sem borda nos itens, ícones Phosphor outline 20px, peso 500 ativo + 3px barra */}
-        <nav className="flex-1 py-4 overflow-y-auto">
-          {menuItems.map(({ path, label, icon: Icon }) => (
-            <NavLink
-              key={path}
-              to={path}
-              onClick={() => {
-                if (window.innerWidth < 768) {
-                  onCloseMobile();
+        <nav className="menu-principal flex-1 min-h-0 flex flex-col py-2">
+          <div className="overflow-y-auto">
+            {menuItems.map(({ path, label, icon: Icon }) => (
+              <NavLink
+                key={path}
+                to={path}
+                onClick={() => {
+                  if (window.innerWidth < 768) {
+                    onCloseMobile();
+                  }
+                }}
+                end={path === '/admin'}
+                className={({ isActive }) =>
+                  `nav-item ${isActive ? 'active' : ''}`
                 }
-              }}
-              end={path === '/admin'}
-              className={({ isActive }) =>
-                `nav-item ${isActive ? 'active' : ''}`
-              }
-              style={{
-                textTransform: 'none',
-              }}
+                style={{
+                  textTransform: 'none',
+                }}
+              >
+                {({ isActive }) => (
+                  <>
+                    <Icon size={20} weight={isActive ? "bold" : "regular"} className="flex-shrink-0" />
+                    {!recolhido && <span className="truncate flex-1" style={{ textTransform: 'none' }}>{label}</span>}
+                    {!recolhido && path === '/admin/chat' && naoLidasAdmin > 0 && (
+                      <span style={{
+                        background: 'var(--error)',
+                        color: 'var(--error-text)',
+                        fontSize: '10px',
+                        fontWeight: 'bold',
+                        padding: '2px 6px',
+                        borderRadius: '10px',
+                        marginLeft: 'auto'
+                      }}>
+                        {naoLidasAdmin > 9 ? '9+' : naoLidasAdmin}
+                      </span>
+                    )}
+                    {recolhido && path === '/admin/chat' && naoLidasAdmin > 0 && (
+                      <span style={{
+                        position: 'absolute',
+                        top: '4px',
+                        right: '4px',
+                        background: 'var(--error)',
+                        width: '10px',
+                        height: '10px',
+                        borderRadius: '50%'
+                      }} />
+                    )}
+                  </>
+                )}
+              </NavLink>
+            ))}
+          </div>
+          <div className="shrink-0 overflow-y-auto max-h-[45dvh]">
+            <NavLink
+              to="/admin/configuracoes"
+              className={({ isActive }) => isActive ? 'nav-item active' : 'nav-item'}
+              onClick={onCloseMobile}
+              aria-label="Configurações"
+              title={recolhido ? 'Configurações' : undefined}
             >
               {({ isActive }) => (
                 <>
-                  <Icon size={20} weight={isActive ? "bold" : "regular"} className="flex-shrink-0" />
-                  {!recolhido && <span className="truncate flex-1" style={{ textTransform: 'none' }}>{label}</span>}
-                  {!recolhido && path === '/admin/chat' && naoLidasAdmin > 0 && (
-                    <span style={{
-                      background: 'var(--error)',
-                      color: 'var(--error-text)',
-                      fontSize: '10px',
-                      fontWeight: 'bold',
-                      padding: '2px 6px',
-                      borderRadius: '10px',
-                      marginLeft: 'auto'
-                    }}>
-                      {naoLidasAdmin > 9 ? '9+' : naoLidasAdmin}
-                    </span>
-                  )}
-                  {recolhido && path === '/admin/chat' && naoLidasAdmin > 0 && (
-                    <span style={{
-                      position: 'absolute',
-                      top: '4px',
-                      right: '4px',
-                      background: 'var(--error)',
-                      width: '10px',
-                      height: '10px',
-                      borderRadius: '50%'
-                    }} />
-                  )}
+                  <Gear size={20} weight={isActive ? 'bold' : 'regular'} className="shrink-0" />
+                  {!recolhido && <span>Configurações</span>}
                 </>
               )}
             </NavLink>
-          ))}
+            <InstalarValen menu={{ recolhido, expandir: onAlternarRecolhido }} />
+          </div>
         </nav>
 
         {/* Usuário + Logout (Sem uppercase na navegação) */}
