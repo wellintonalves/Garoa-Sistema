@@ -14,7 +14,8 @@ export function AtualizarValen() {
     let timer: number | undefined;
     const inicial = navigator.serviceWorker.controller;
 
-    navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then(registro => {
+    // Nova chave para ignorar a cópia antiga armazenada na CDN antes do no-store.
+    navigator.serviceWorker.register('/sw.js?valen=2', { updateViaCache: 'none' }).then(registro => {
       if (signal.aborted) return;
       function observar() {
         if (registro.waiting && navigator.serviceWorker.controller) setVersao(registro.waiting);
