@@ -1,33 +1,14 @@
-// Página de Barbeiros — listagem com cards + seção de comissões por período
 import { useEffect, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { Star, Plus, CurrencyDollar, PencilSimple, Trash, Power, Clock } from '@phosphor-icons/react';
+import { PainelEquipe, getIniciais, type Barbeiro } from './barbeiros/PainelEquipe';
 import { Modal } from '../components/Modal';
 import { Botao } from '../components/ui/Botao';
 import { ImageCropperModal } from '../components/ImageCropperModal';
 
 import { SkeletonPage } from '../components/Skeleton';
-import { ProducaoBarbeiros } from '../components/ProducaoBarbeiros';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import api from '../api/client';
 import { CORES_REFERENCIA } from '../styles/tokens';
 import { BarbeiroHorariosCard, type DiaConfig } from './barbeiro/BarbeiroHorariosCard';
-
-interface Barbeiro {
-  id: string;
-  foto: string | null;
-  especialidades: string[];
-  comissaoPercent: number;
-  cor: string;
-  ativo: boolean;
-  horariosTrabalho?: any;
-  usuario: { id: string; nome: string; email: string };
-  _count?: {
-    agendamentos: number;
-    lancamentos: number;
-  };
-}
-
 
 export function Barbeiros() {
   const [barbeiros, setBarbeiros] = useState<Barbeiro[]>([]);
@@ -41,11 +22,15 @@ export function Barbeiros() {
   const [configurandoJornada, setConfigurandoJornada] = useState<Barbeiro | null>(null);
   const [nomeConfirmacao, setNomeConfirmacao] = useState('');
   const [form, setForm] = useState({ nome: '', email: '', senha: '', foto: '', especialidades: '', comissaoPercent: '50', cor: CORES_REFERENCIA.corPadraoBarbeiro });
-  const [producaoParams] = useSearchParams();
+  const [revisao, setRevisao] = useState(0);
+  const [salvando, setSalvando] = useState(false);
+  const [enviandoFoto, setEnviandoFoto] = useState(false);
+  const [alterando, setAlterando] = useState(false);
   const [erroLista, setErroLista] = useState('');
 
   async function carregar(signal?: AbortSignal) {
     setErroLista('');
+    if (!signal) setRevisao(v => v + 1);
     try {
       const res = await api.get<Barbeiro[]>('/barbeiros?todos=true', { signal });
       if (!signal?.aborted) setBarbeiros(res.data ?? []);
@@ -68,7 +53,7 @@ export function Barbeiros() {
       email: b.usuario.email,
       senha: '', // leave blank if not changing
       foto: b.foto || '',
-      especialidades: b.especialidades.join(', '),
+      especialidades: (b.especialidades ?? []).join(', '),
       comissaoPercent: String(b.comissaoPercent),
       cor: b.cor || CORES_REFERENCIA.corPadraoBarbeiro,
     });
@@ -76,11 +61,13 @@ export function Barbeiros() {
   }
 
   async function salvarBarbeiro() {
+    if (salvando || enviandoFoto) return;
+    setSalvando(true);
     try {
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
       const payload: any = {
         nome: form.nome,
-        email: form.email,
+        email: form.email.trim().toLowerCase(),
         foto: form.foto,
         especialidades: form.especialidades.split(',').map(e => e.trim()).filter(Boolean),
         comissaoPercent: Number(form.comissaoPercent),
@@ -109,248 +96,62 @@ export function Barbeiros() {
       console.error(err);
       const mensagem = err?.response?.data?.erro || err?.message || 'Erro ao salvar barbeiro.';
       alert(mensagem);
-    }
+    } finally { setSalvando(false); }
   }
 
   async function desativarBarbeiro(id: string) {
+    setAlterando(true);
     try {
       await api.delete(`/barbeiros/${id}`);
       setConfirmandoDesativacao(null);
       carregar();
     } catch (err: any) {
-      alert(err?.response?.data?.erro || 'Erro ao desativar barbeiro.');
-    }
+      alert(err?.response?.data?.erro || err?.message || 'Erro ao desativar barbeiro.');
+    } finally { setAlterando(false); }
   }
 
   async function apagarBarbeiroPermanente(id: string) {
-    if (confirmandoExclusao && nomeConfirmacao !== confirmandoExclusao.usuario.nome) {
+    if (!confirmandoExclusao || id !== confirmandoExclusao.id || nomeConfirmacao !== confirmandoExclusao.usuario.nome) {
       alert('O nome digitado não confere.');
       return;
     }
+    setAlterando(true);
     try {
       await api.delete(`/barbeiros/${id}/permanente`);
       setConfirmandoExclusao(null);
       setNomeConfirmacao('');
       carregar();
     } catch (err: any) {
-      alert(err?.response?.data?.erro || 'Erro ao excluir barbeiro.');
-    }
+      alert(err?.response?.data?.erro || err?.message || 'Erro ao excluir barbeiro.');
+    } finally { setAlterando(false); }
   }
 
 
-  // Pega iniciais do nome para avatar
-  function getIniciais(nome: string) {
-    return nome.split(' ').slice(0, 2).map(p => p[0]).join('').toUpperCase();
+  async function alterarStatus(b: Barbeiro) {
+    if (b.ativo) { setConfirmandoDesativacao(b); return; }
+    if (alterando) return;
+    setAlterando(true);
+    try {
+      await api.put(`/barbeiros/${b.id}`, { ativo: true });
+      await carregar();
+    } catch (err) {
+      alert(err instanceof Error ? err.message : 'Erro ao reativar barbeiro.');
+    } finally { setAlterando(false); }
   }
 
   if (carregando) return <SkeletonPage />;
   if (erroLista) return <div role="alert"><p>{erroLista}</p><button className="btn-primary min-h-[48px]" onClick={() => carregar()}>Tentar novamente</button></div>;
 
   return (
-    <div className="animate-fade-in" style={{ display: 'flex', flexDirection: 'column', gap: '2rem' }}>
-      <div className="flex items-center justify-between flex-wrap gap-4">
-        <h1
-          style={{
-            fontFamily: 'var(--fonte-interface)',
-            fontSize: '32px',
-            color: 'var(--text-primary)',
-            letterSpacing: '0.04em',
-          }}
-        >
-          Barbeiros
-        </h1>
-        <button onClick={abrirModalNovo} className="btn-primary">
-          <Plus size={14} /> Novo
-        </button>
-      </div>
+    <div className="vb-pagina" aria-busy={alterando}>
+      <ErrorBoundary>
+        <PainelEquipe equipe={barbeiros} revisao={revisao} novo={abrirModalNovo}
+          editar={abrirModalEditar} jornada={setConfigurandoJornada} alterarStatus={alterarStatus}
+          excluir={b => { setConfirmandoExclusao(b); setNomeConfirmacao(''); }} />
+      </ErrorBoundary>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 280px), 1fr))', gap: '12px' }}>
-        {(barbeiros ?? []).map(b => {
-          const totalHistorico = b._count ? b._count.agendamentos + (b._count.lancamentos || 0) : 0;
-          return (
-          <div
-            key={b.id}
-            className="card barbeiro-perfil min-w-0"
-          >
-            <div className="flex items-start gap-4 mb-4">
-              {/* Avatar com iniciais ou foto */}
-              {b.foto ? (
-                <img src={b.foto} alt={b.usuario.nome} className="w-12 h-12 rounded-full object-cover border-2 border-[var(--border)]" />
-              ) : (
-                <div
-                  className="flex items-center justify-center flex-shrink-0"
-                  style={{
-                    width: '48px',
-                    height: '48px',
-                    background: 'rgba(var(--cor-primaria-rgb), 0.10)',
-                    fontFamily: 'var(--fonte-interface)',
-                    fontSize: '20px',
-                    color: 'var(--cor-primaria-texto)',
-                    letterSpacing: '0.04em',
-                    borderRadius: '50%',
-                  }}
-                >
-                  {getIniciais(b.usuario.nome)}
-                </div>
-              )}
-              <div className="min-w-0">
-                <h3
-                  className="truncate"
-                  style={{
-                    fontFamily: 'var(--fonte-interface)',
-                    fontSize: '16px',
-                    fontWeight: 700,
-                    color: 'var(--text-primary)',
-                  }}
-                >
-                  {b.usuario.nome}
-                </h3>
-                <p
-                  className="truncate"
-                  style={{
-                    fontFamily: 'var(--fonte-interface)',
-                    fontSize: '12px',
-                    color: 'var(--texto-secundario)',
-                    letterSpacing: '0',
-                  }}
-                >
-                  {b.usuario.email}
-                </p>
-                <p
-                  className="truncate"
-                  style={{
-                    fontFamily: 'var(--fonte-interface)',
-                    fontSize: '12px',
-                    color: totalHistorico > 0 ? 'var(--texto-secundario)' : 'var(--amber)',
-                    letterSpacing: '0',
-                    marginTop: '2px',
-                    fontWeight: 500
-                  }}
-                >
-                  {totalHistorico > 0 ? `${totalHistorico} registro${totalHistorico !== 1 ? 's' : ''} no histórico` : 'Sem histórico'}
-                </p>
-              </div>
-              {/* Indicadores */}
-              <div className="ml-auto flex-shrink-0">
-                <div
-                  className="flex-shrink-0 badge"
-                  style={b.ativo
-                    ? { background: 'var(--sucesso-fundo)', color: 'var(--sucesso)' }
-                    : { background: 'var(--bg-surface2)', color: 'var(--text-disabled)' }
-                  }
-                >
-                  {b.ativo ? 'Ativo' : 'Inativo'}
-                </div>
-              </div>
-            </div>
-            {!b.horariosTrabalho && (
-              <button
-                type="button"
-                onClick={() => setConfigurandoJornada(b)}
-                className="w-full min-h-[44px] max-md:min-h-[48px] flex items-center justify-between gap-3 px-3 py-2 mb-3 transition-colors"
-                style={{
-                  fontFamily: 'var(--fonte-interface)',
-                  fontSize: '12px',
-                  fontWeight: 600,
-                  color: 'var(--cor-primaria-texto)',
-                  background: 'rgba(var(--cor-primaria-rgb), 0.08)',
-                  border: '1px solid rgba(var(--cor-primaria-rgb), 0.25)',
-                  borderRadius: '8px',
-                  cursor: 'pointer',
-                }}
-                title="A agenda está usando os horários gerais da barbearia"
-              >
-                <span className="flex items-center gap-2 min-w-0">
-                  <Clock size={16} className="flex-shrink-0" />
-                  <span className="truncate">Jornada não configurada</span>
-                </span>
-                <span className="whitespace-nowrap">Configurar</span>
-              </button>
-            )}
-            <div className="flex flex-wrap gap-2 mb-3">
-              <button
-                type="button"
-                onClick={() => abrirModalEditar(b)}
-                className="btn-secondary flex-1 min-h-[44px] max-md:min-h-[48px] px-3 py-2"
-                style={{ fontSize: '12px' }}
-              >
-                <PencilSimple size={16} /> Editar
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  if (b.ativo) {
-                    setConfirmandoDesativacao(b);
-                  } else {
-                    api.put(`/barbeiros/${b.id}`, { ativo: true }).then(() => carregar());
-                  }
-                }}
-                className="btn-secondary flex-1 min-h-[44px] max-md:min-h-[48px] px-3 py-2"
-                style={{ fontSize: '12px' }}
-              >
-                <Power size={16} /> {b.ativo ? 'Desativar' : 'Reativar'}
-              </button>
-              {totalHistorico === 0 && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setConfirmandoExclusao(b);
-                    setNomeConfirmacao('');
-                  }}
-                  className="btn-secondary flex-1 min-h-[44px] max-md:min-h-[48px] px-3 py-2"
-                  style={{ fontSize: '12px', color: 'var(--perigo)' }}
-                >
-                  <Trash size={16} /> Excluir
-                </button>
-              )}
-            </div>
-            <div className="flex flex-wrap gap-1.5 mb-3">
-              {(b.especialidades ?? []).map((e, i) => (
-                <span
-                  key={i}
-                  className="badge"
-                  style={{ background: 'var(--bg-surface2)', color: 'var(--texto-secundario)' }}
-                >
-                  {e}
-                </span>
-              ))}
-            </div>
-            <div
-              className="flex items-center justify-between mt-4 pt-3"
-              style={{ borderTop: '1px solid var(--border)' }}
-            >
-              <div className="flex items-center gap-1.5" style={{ color: 'var(--cor-icone)', fontFamily: 'var(--fonte-interface)', fontSize: '11px', letterSpacing: '0.04em' }}>
-                <Star size={14} /> <span>Comissão: {b.comissaoPercent}%</span>
-              </div>
-              <Link
-                to={`/admin/barbeiros/${b.id}/producao?${producaoParams.toString()}`} target="_blank" rel="noopener noreferrer"
-                className="flex items-center gap-1 transition-colors min-h-[48px]"
-                style={{
-                  fontFamily: 'var(--fonte-interface)',
-                  fontSize: '11px',
-                  letterSpacing: '0.02em',
-                  textTransform: 'none',
-                  color: 'var(--texto-secundario)',
-                  background: 'transparent',
-                  border: 'none',
-                  cursor: 'pointer',
-                }}
-                onMouseEnter={(e) => { e.currentTarget.style.color = 'var(--amber)'; }}
-                onMouseLeave={(e) => { e.currentTarget.style.color = 'var(--texto-secundario)'; }}
-                title="Ver comissões em nova aba"
-              >
-                <CurrencyDollar size={14} /> Ver comissões
-              </Link>
-            </div>
-          </div>
-          );
-        })}
-      </div>
-
-      <ErrorBoundary><ProducaoBarbeiros /></ErrorBoundary>
-
-      <Modal aberto={modalAberto} onFechar={() => setModalAberto(false)} titulo={editandoId ? "Editar Barbeiro" : "Novo Barbeiro"}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+      <Modal aberto={modalAberto} onFechar={() => { if (!enviandoFoto && !salvando && !cropModalAberto) setModalAberto(false); }} titulo={editandoId ? "Editar Barbeiro" : "Novo Barbeiro"}>
+        <form onSubmit={e => { e.preventDefault(); salvarBarbeiro(); }} className="flex flex-col gap-4">
           <div>
             <label className="input-label">Foto do Barbeiro (Opcional, Max 2MB)</label>
             <div className="flex items-center gap-4">
@@ -373,30 +174,30 @@ export function Barbeiros() {
                   reader.readAsDataURL(file);
                   e.target.value = '';
                 }
-              }} className="text-sm text-[var(--texto-secundario)] file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-bold file:bg-[var(--bg-surface2)] file:text-[var(--texto-principal)] hover:file:bg-[var(--superficie-2)] border-[var(--borda)] cursor-pointer" />
+              }} className="min-w-0 min-h-[48px] text-sm text-[var(--texto-secundario)] file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:text-sm file:font-bold file:bg-[var(--bg-surface2)] file:text-[var(--texto-principal)] hover:file:bg-[var(--superficie-2)] border-[var(--borda)] cursor-pointer" />
             </div>
           </div>
           <div><label className="input-label">Nome</label>
-          <input value={form.nome} onChange={e => setForm({...form, nome: e.target.value})} className="ds-input" /></div>
+          <input required value={form.nome} onChange={e => setForm({...form, nome: e.target.value})} className="ds-input" /></div>
           <div><label className="input-label">Email</label>
-          <input type="email" value={form.email} onChange={e => setForm({...form, email: e.target.value})} className="ds-input" /></div>
+          <input type="email" inputMode="email" autoCapitalize="none" autoCorrect="off" spellCheck={false} autoComplete="email" required value={form.email} onChange={e => setForm({...form, email: e.target.value})} className="ds-input" /></div>
           <div>
             <label className="input-label">Senha {editandoId ? "(deixe em branco para manter)" : ""}</label>
-            <input type="password" value={form.senha} onChange={e => setForm({...form, senha: e.target.value})} className="ds-input" placeholder={editandoId ? "Nova senha" : "Senha"} />
+            <input type="password" autoComplete="new-password" required={!editandoId} value={form.senha} onChange={e => setForm({...form, senha: e.target.value})} className="ds-input" placeholder={editandoId ? "Nova senha" : "Senha"} />
           </div>
           <div><label className="input-label">Especialidades (vírgula)</label>
           <input value={form.especialidades} onChange={e => setForm({...form, especialidades: e.target.value})} placeholder="Corte, Barba" className="ds-input" /></div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div><label className="input-label">Comissão (%)</label>
-            <input type="number" value={form.comissaoPercent} onChange={e => setForm({...form, comissaoPercent: e.target.value})} className="ds-input" /></div>
+            <input type="number" min="0" max="100" step="any" required value={form.comissaoPercent} onChange={e => setForm({...form, comissaoPercent: e.target.value})} className="ds-input" /></div>
             <div><label className="input-label">Cor</label>
             <div className="flex items-center gap-2">
-              <input type="color" value={form.cor} onChange={e => setForm({...form, cor: e.target.value})} style={{ width: '38px', height: '38px', padding: '0', border: '1px solid var(--borda-forte)', borderRadius: '4px', cursor: 'pointer', background: 'transparent' }} />
+              <input type="color" value={form.cor} onChange={e => setForm({...form, cor: e.target.value})} style={{ width: '48px', height: '48px', padding: '0', border: '1px solid var(--borda-forte)', borderRadius: '4px', cursor: 'pointer', background: 'transparent' }} />
               <input type="text" value={form.cor} onChange={e => setForm({...form, cor: e.target.value})} className="ds-input flex-1" />
             </div></div>
           </div>
-          <button onClick={salvarBarbeiro} className="btn-primary w-full justify-center">{editandoId ? "Salvar Alterações" : "Cadastrar"}</button>
-        </div>
+          <button disabled={salvando || enviandoFoto} type="submit" className="btn-primary w-full justify-center">{enviandoFoto ? "Enviando foto…" : salvando ? "Salvando…" : editandoId ? "Salvar alterações" : "Cadastrar"}</button>
+        </form>
       </Modal>
 
       <Modal
@@ -407,7 +208,7 @@ export function Barbeiros() {
       >
         {configurandoJornada && (
           <BarbeiroHorariosCard
-            horariosIniciais={configurandoJornada.horariosTrabalho}
+            horariosIniciais={configurandoJornada.horariosTrabalho ?? null}
             titulo="Horários de trabalho"
             onSalvar={async (horarios: Record<string, DiaConfig>) => {
               await api.put(`/barbeiros/${configurandoJornada.id}`, { horariosTrabalho: horarios });
@@ -437,7 +238,7 @@ export function Barbeiros() {
               Cancelar
             </Botao>
             <Botao
-              variante="destrutivo"
+              variante="destrutivo" loading={alterando}
               onClick={() => confirmandoDesativacao && desativarBarbeiro(confirmandoDesativacao.id)}
             >
               Desativar
@@ -475,7 +276,7 @@ export function Barbeiros() {
               Cancelar
             </Botao>
             <Botao
-              variante="destrutivo"
+              variante="destrutivo" loading={alterando}
               disabled={nomeConfirmacao !== confirmandoExclusao?.usuario.nome}
               onClick={() => confirmandoExclusao && apagarBarbeiroPermanente(confirmandoExclusao.id)}
             >
@@ -491,17 +292,18 @@ export function Barbeiros() {
         imageSrc={imagemParaCortar}
         onCropComplete={async (croppedBlob) => {
           setCropModalAberto(false);
+          setEnviandoFoto(true);
           const formData = new FormData();
           formData.append('file', croppedBlob, 'avatar.jpeg');
           try {
             const res = await api.post('/upload/barbeiro', formData, {
               headers: { 'Content-Type': 'multipart/form-data' }
             });
-            setForm({ ...form, foto: res.data.url });
+            setForm(atual => ({ ...atual, foto: res.data.url }));
           } catch (error: any) { 
             console.error(error);
             alert(error?.response?.data?.erro || 'Erro ao fazer upload da foto'); 
-          }
+          } finally { setEnviandoFoto(false); }
         }}
       />
     </div>
