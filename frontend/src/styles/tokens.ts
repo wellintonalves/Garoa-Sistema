@@ -49,6 +49,7 @@ export const tokens = {
     claro: {
       superficies: {
         fundoPagina: '#faf9f5',
+        fundoPainel: '#ffffff',
         fundoSuperficie: '#f0eee6',
         fundoSuperficie2: '#e8e6dc',
         fundoSuperficie3: '#e3dacc',
@@ -110,6 +111,7 @@ export const tokens = {
     escuro: {
       superficies: {
         fundoPagina: '#0d0d0d',
+        fundoPainel: '#0d0d0d',
         fundoSuperficie: '#1a1a19',
         fundoSuperficie2: '#2c2c2a',
         fundoSuperficie3: '#383835',

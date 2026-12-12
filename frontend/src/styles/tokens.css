@@ -60,6 +60,7 @@
   color-scheme: light;
 
   --fundo-pagina: #faf9f5;
+  --fundo-painel: #ffffff;
   --fundo-superficie: #f0eee6;
   --fundo-superficie-2: #e8e6dc;
   --fundo-superficie-3: #e3dacc;
@@ -117,6 +118,7 @@
   color-scheme: dark;
 
   --fundo-pagina: #0d0d0d;
+  --fundo-painel: #0d0d0d;
   --fundo-superficie: #1a1a19;
   --fundo-superficie-2: #2c2c2a;
   --fundo-superficie-3: #383835;

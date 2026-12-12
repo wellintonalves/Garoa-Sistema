@@ -156,6 +156,10 @@ Nunca use estas variáveis diretamente nos componentes; utilize sempre os tokens
 
 ## 6. Números e KPIs do dashboard
 
+No painel administrativo, o menu móvel fica fixo no canto superior esquerdo, com alvo de 48px e fundo circular. O conteúdo rola sob o botão. No computador, manter a navegação lateral.
+
+No dashboard, usar `--fundo-painel` com grupos de indicadores sem moldura. No celular, separar os itens com linhas internas discretas. Rótulos e controles partem de 17px CSS e textos auxiliares de 15px, com ampliação e quebra de linha. Exibir o período ativo no seletor. Os atalhos aplicam diretamente. Em Personalizar, somente Aplicar confirma as datas.
+
 - Números, moedas, horários e percentuais **sempre em JetBrains Mono** com `font-variant-numeric: tabular-nums;`.
 - Rótulo: 13px mínimo (`0.8125rem`), `var(--texto-secundario)`. **Sem uppercase.**
 - Valor: 24px a 32px, peso 700.

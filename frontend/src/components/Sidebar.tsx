@@ -68,6 +68,8 @@ export function Sidebar({ mobileOpen, onCloseMobile, recolhido, onAlternarRecolh
 
       {/* Sidebar Container — Largura 240px no desktop e fundo --fundo-superficie (seção 7.5 e 9) */}
       <aside
+        id="menu-admin"
+        aria-label="Menu administrativo"
         className={`fixed top-0 bottom-0 left-0 flex flex-col z-50 transition-[width,transform] duration-300 ${
           mobileOpen ? 'translate-x-0' : '-translate-x-full'
         } md:translate-x-0`}
@@ -113,7 +115,8 @@ export function Sidebar({ mobileOpen, onCloseMobile, recolhido, onAlternarRecolh
           )}
           
           {/* Close Mobile */}
-          <button 
+          <button
+            aria-label="Fechar menu"
             className="md:hidden p-1 text-[var(--texto-secundario)] min-h-[48px] min-w-[48px] flex items-center justify-center"
             onClick={onCloseMobile}
             style={{ color: 'var(--texto-secundario, var(--texto-secundario))', background: 'transparent', border: 'none', cursor: 'pointer' }}

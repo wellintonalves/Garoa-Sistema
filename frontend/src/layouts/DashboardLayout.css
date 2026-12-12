@@ -1,0 +1,45 @@
+.painel-admin { background: var(--fundo-pagina); }
+.painel-admin--inicio { background: var(--fundo-painel); }
+
+@media (width < 48rem) {
+  .painel-admin { background: var(--fundo-painel); }
+  .painel-admin__topo {
+    height: calc(env(safe-area-inset-top, 0px) + 64px);
+    pointer-events: none;
+  }
+  .painel-admin__menu {
+    position: fixed;
+    top: calc(env(safe-area-inset-top, 0px) + 10px);
+    left: calc(env(safe-area-inset-left, 0px) + 18px);
+    z-index: 30;
+    pointer-events: auto;
+    touch-action: manipulation;
+    display: grid;
+    place-items: center;
+    width: var(--alvo-mobile);
+    height: var(--alvo-mobile);
+    border: 0;
+    border-radius: 50%;
+    color: var(--texto-principal);
+    background: var(--fundo-painel);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--texto-principal) 5%, transparent), var(--sombra-2);
+    cursor: pointer;
+  }
+  [data-tema="escuro"] .painel-admin__menu { background: var(--fundo-superficie-2); }
+  @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    @media not (prefers-reduced-transparency: reduce) {
+      .painel-admin__menu {
+        background: color-mix(in srgb, var(--fundo-painel) 82%, transparent);
+        -webkit-backdrop-filter: blur(14px) saturate(130%);
+        backdrop-filter: blur(14px) saturate(130%);
+      }
+      [data-tema="escuro"] .painel-admin__menu {
+        background: color-mix(in srgb, var(--fundo-superficie-2) 88%, transparent);
+      }
+    }
+  }
+  .painel-admin__menu:focus-visible { outline: 2px solid var(--borda-foco); }
+  .painel-admin__menu:active { background: var(--fundo-superficie); }
+  .painel-admin__topo:has([aria-expanded="false"]) ~ #menu-admin { visibility: hidden; }
+  .painel-admin--inicio > main > .ia-layout { --margem-do-painel: 18px; padding-top: 14px; }
+}
