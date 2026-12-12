@@ -5,6 +5,7 @@ import { isAxiosError } from 'axios';
 import { ErrorBoundary } from './ErrorBoundary';
 import './AssistenteIa.css';
 import avatarValeria from '../assets/valeria.png';
+import { useAtalhoMovel } from './useAtalhoMovel';
 import { useVozValeria } from './useVozValeria';
 import { LancamentoValeria } from './LancamentoValeria';
 
@@ -82,6 +83,7 @@ function PainelAssistente({ api, caminho, identidade, avatarUrl = avatarValeria,
 
   function abrir() { dialogo.current?.showModal(); setAberto(true); }
   function fechar() { dialogo.current?.close(); }
+  const atalho = useAtalhoMovel(`valeria-posicao:${caminho}:${identidade ?? ''}`, abrir);
 
   async function enviar(evento: React.FormEvent) {
     evento.preventDefault();
@@ -127,9 +129,11 @@ function PainelAssistente({ api, caminho, identidade, avatarUrl = avatarValeria,
   }
 
   return <>
-    <div className={`ia-acesso ia-acesso--${posicao}`}>
-      <button ref={botao} type="button" className="ia-balao" onClick={abrir} aria-haspopup="dialog" aria-label="Valéria, assistente de IA">
-        {avatarUrl ? <img src={avatarUrl} className="ia-avatar" alt="" /> : <ChatCircleDots size={24} weight="regular" aria-hidden="true" />}
+    <div ref={atalho.ref} className={`ia-acesso ia-acesso--${posicao}`}>
+      <button ref={botao} type="button" className="ia-balao" {...atalho.botao}
+        title="Clique para conversar ou arraste para mover"
+        aria-description="Use as setas para mover e a tecla Home para voltar ao canto." aria-haspopup="dialog" aria-label="Valéria, assistente de IA">
+        {avatarUrl ? <img draggable={false} src={avatarUrl} className="ia-avatar" alt="" /> : <ChatCircleDots size={24} weight="regular" aria-hidden="true" />}
       </button>
       {identidade && <LancamentoValeria api={api} caminho={caminho} identidade={identidade} botao={botao} chatAberto={aberto} abrirChat={abrir} />}
     </div>

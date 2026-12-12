@@ -84,3 +84,32 @@
 .ia-painel .ia-voz { width: 48px; height: 48px; padding: 0; border-radius: 50%; background: transparent; }
 
 .ia-voz svg { transform: translateX(4px); }
+
+.ia-acesso {
+  --ia-topo: env(safe-area-inset-top, 0px);
+  --ia-base: env(safe-area-inset-bottom, 0px);
+  --ia-esquerda: env(safe-area-inset-left, 0px);
+  --ia-direita: env(safe-area-inset-right, 0px);
+}
+.ia-acesso[data-movido] { position: fixed; right: auto; bottom: auto; }
+.ia-acesso[data-movido] .valeria-dica { display: none; }
+.ia-acesso .ia-balao {
+  display: flex;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.ia-balao > * { pointer-events: none; }
+.ia-acesso .ia-balao[data-arrastando="true"] {
+  cursor: grabbing;
+  box-shadow: var(--sombra-2);
+  outline: 2px solid var(--borda-foco);
+  outline-offset: 2px;
+}
+/* Ao alargar a janela, o menu lateral pode ocupar a posição escolhida no celular. */
+@media (min-width: 768px) {
+  .ia-acesso[data-movido] { z-index: 51; }
+}
+.painel-admin main[inert] .ia-acesso { visibility: hidden; }

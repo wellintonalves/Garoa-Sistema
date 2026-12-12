@@ -923,7 +923,7 @@ html:has(.vb-equipe dialog[open]) {
     position: relative;
     min-height: 100dvh;
   }
-  .ia-layout:has(> .vb-pagina) > .ia-acesso {
+  .ia-layout:has(> .vb-pagina) > .ia-acesso:not([data-movido]) {
     position: absolute;
     right: max(12px, env(safe-area-inset-right));
     bottom: calc(12px + env(safe-area-inset-bottom));
