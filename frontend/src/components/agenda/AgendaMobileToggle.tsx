@@ -1,3 +1,4 @@
+import { SeletorDeslizante } from '../ui/SeletorDeslizante';
 
 
 interface AgendaMobileToggleProps {
@@ -7,7 +8,7 @@ interface AgendaMobileToggleProps {
 
 export function AgendaMobileToggle({ modo, onChange }: AgendaMobileToggleProps) {
   return (
-    <div 
+    <SeletorDeslizante role="group" aria-label="Visualização da agenda"
       className="flex w-full p-1 rounded bg-[var(--superficie-2)]"
       style={{
         background: 'var(--bg-surface2)',
@@ -16,35 +17,33 @@ export function AgendaMobileToggle({ modo, onChange }: AgendaMobileToggleProps) 
       }}
     >
       <button
+        aria-pressed={modo === 'grade'}
         onClick={() => onChange('grade')}
         className="flex-1 flex justify-center items-center rounded transition-colors"
         style={{
-          minHeight: '36px',
+          minHeight: 'var(--alvo-mobile)',
           fontFamily: 'var(--fonte-interface)',
           fontSize: '14px',
           fontWeight: modo === 'grade' ? 600 : 500,
-          background: modo === 'grade' ? 'var(--bg-surface)' : 'transparent',
           color: modo === 'grade' ? 'var(--text-primary)' : 'var(--texto-secundario)',
-          boxShadow: modo === 'grade' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
         }}
       >
         Grade
       </button>
       <button
+        aria-pressed={modo === 'lista'}
         onClick={() => onChange('lista')}
         className="flex-1 flex justify-center items-center rounded transition-colors"
         style={{
-          minHeight: '36px',
+          minHeight: 'var(--alvo-mobile)',
           fontFamily: 'var(--fonte-interface)',
           fontSize: '14px',
           fontWeight: modo === 'lista' ? 600 : 500,
-          background: modo === 'lista' ? 'var(--bg-surface)' : 'transparent',
           color: modo === 'lista' ? 'var(--text-primary)' : 'var(--texto-secundario)',
-          boxShadow: modo === 'lista' ? '0 1px 3px rgba(0,0,0,0.1)' : 'none',
         }}
       >
         Lista
       </button>
-    </div>
+    </SeletorDeslizante>
   );
 }

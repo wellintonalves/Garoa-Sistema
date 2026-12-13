@@ -719,7 +719,6 @@ h1, h2, h3, h4, .titulo {
 }
 .tab-item.active {
   color: var(--amber);
-  border-bottom-color: var(--amber);
 }
 
 /* === BOTÃO WHATSAPP === */

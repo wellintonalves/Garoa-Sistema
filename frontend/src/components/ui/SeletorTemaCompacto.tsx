@@ -1,3 +1,4 @@
+import { SeletorDeslizante } from './SeletorDeslizante';
 import React from 'react';
 import { Sun, Moon, Desktop, type IconWeight } from '@phosphor-icons/react';
 import { useTema } from '../../hooks/useTema';
@@ -13,7 +14,7 @@ export function SeletorTemaCompacto() {
   ];
 
   return (
-    <div
+    <SeletorDeslizante
       className="inline-flex items-center gap-1 p-1 bg-[var(--fundo-superficie-2)] border border-[var(--borda-sutil)] rounded-[var(--raio-md)] max-md:w-full max-md:flex"
       role="radiogroup"
       aria-label="Aparência"
@@ -32,7 +33,7 @@ export function SeletorTemaCompacto() {
             onClick={() => alterar(op.id)}
             className={`flex items-center justify-center rounded-[var(--raio-sm)] transition-all cursor-pointer w-9 h-9 md:w-9 md:h-9 max-md:flex-1 max-md:min-h-[var(--alvo-mobile)] ${
               selecionado
-                ? 'bg-[var(--fundo-superficie)] text-[var(--cor-primaria-texto)] shadow-[var(--sombra-1)] font-semibold'
+                ? 'text-[var(--cor-primaria-texto)] font-semibold'
                 : 'bg-transparent text-[var(--texto-secundario)] hover:text-[var(--texto-principal)] hover:bg-[var(--superficie-2)]'
             }`}
           >
@@ -40,6 +41,6 @@ export function SeletorTemaCompacto() {
           </button>
         );
       })}
-    </div>
+    </SeletorDeslizante>
   );
 }

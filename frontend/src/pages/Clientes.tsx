@@ -1,3 +1,4 @@
+import { SeletorDeslizante } from '../components/ui/SeletorDeslizante';
 // Página de Clientes — estética industrial com dados ricos
 import { useEffect, useState, useCallback, useRef } from 'react';
 import {
@@ -243,15 +244,15 @@ export function Clientes() {
       )}
 
       {/* Tabs */}
-      <div className="tab-bar">
+      <SeletorDeslizante variante="linha" role="group" aria-label="Clientes" className="tab-bar">
         <button
-          className={`tab-item ${abaAtiva === 'clientes' ? 'active' : ''}`}
+          aria-pressed={abaAtiva === 'clientes'} className={`tab-item ${abaAtiva === 'clientes' ? 'active' : ''}`}
           onClick={() => setAbaAtiva('clientes')}
         >
           Clientes
         </button>
         <button
-          className={`tab-item ${abaAtiva === 'aniversariantes' ? 'active' : ''}`}
+          aria-pressed={abaAtiva === 'aniversariantes'} className={`tab-item ${abaAtiva === 'aniversariantes' ? 'active' : ''}`}
           onClick={() => setAbaAtiva('aniversariantes')}
         >
           <span style={{ display: 'inline-flex', alignItems: 'center', gap: '6px' }}>
@@ -261,7 +262,7 @@ export function Clientes() {
             )}
           </span>
         </button>
-      </div>
+      </SeletorDeslizante>
 
       {/* ─── TAB: CLIENTES ───────────────────────────────── */}
       {abaAtiva === 'clientes' && (
@@ -534,11 +535,11 @@ export function Clientes() {
                 </div>
 
                 {/* Tabs do perfil */}
-                <div className="tab-bar">
-                  <button className={`tab-item ${abaDetalhe === 'info' ? 'active' : ''}`} onClick={() => setAbaDetalhe('info')}>Informações</button>
-                  <button className={`tab-item ${abaDetalhe === 'historico' ? 'active' : ''}`} onClick={() => setAbaDetalhe('historico')}>Atendimentos e compras</button>
-                  <button className={`tab-item ${abaDetalhe === 'pontos' ? 'active' : ''}`} onClick={() => setAbaDetalhe('pontos')}>Pontos</button>
-                </div>
+                <SeletorDeslizante variante="linha" role="group" aria-label="Detalhes do cliente" className="tab-bar">
+                  <button aria-pressed={abaDetalhe === 'info'} className={`tab-item ${abaDetalhe === 'info' ? 'active' : ''}`} onClick={() => setAbaDetalhe('info')}>Informações</button>
+                  <button aria-pressed={abaDetalhe === 'historico'} className={`tab-item ${abaDetalhe === 'historico' ? 'active' : ''}`} onClick={() => setAbaDetalhe('historico')}>Atendimentos e compras</button>
+                  <button aria-pressed={abaDetalhe === 'pontos'} className={`tab-item ${abaDetalhe === 'pontos' ? 'active' : ''}`} onClick={() => setAbaDetalhe('pontos')}>Pontos</button>
+                </SeletorDeslizante>
 
                 <div style={{ padding: '20px' }}>
                   {/* ─── ABA: INFO ─────────────────────── */}

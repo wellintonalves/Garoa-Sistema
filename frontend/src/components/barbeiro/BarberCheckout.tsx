@@ -1,3 +1,4 @@
+import { SeletorDeslizante } from '../ui/SeletorDeslizante';
 import { useEffect, useRef, useState } from "react";
 import barbeiroApi from "../../api/barbeiroApi";
 import { Botao } from "../ui";
@@ -143,7 +144,7 @@ export function BarberCheckout({
       <form className="bb-form" onSubmit={submit}>
         <fieldset disabled={busy} className="bb-form">
           <legend className="bb-field">Forma de pagamento</legend>
-          <div className="bb-segment">
+          <SeletorDeslizante variante="suave" className="bb-segment">
             {methods.map(([value, label]) => (
               <Botao
                 key={value}
@@ -155,7 +156,7 @@ export function BarberCheckout({
                 {label}
               </Botao>
             ))}
-          </div>
+          </SeletorDeslizante>
           <label className="bb-field">
             Desconto
             <select

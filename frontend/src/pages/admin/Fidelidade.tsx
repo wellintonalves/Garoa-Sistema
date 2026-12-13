@@ -1,3 +1,4 @@
+import { SeletorDeslizante } from '../../components/ui/SeletorDeslizante';
 // Página de gestão do programa de fidelidade
 import { useState, useEffect, useCallback } from 'react';
 import {
@@ -101,7 +102,7 @@ export function Fidelidade() {
       </div>
 
       {/* Tabs */}
-      <div style={{
+      <SeletorDeslizante variante="destaque" role="group" aria-label="Fidelidade" style={{
         display: 'flex', gap: '4px', marginBottom: '24px',
         background: 'var(--bg-surface)', border: '1px solid var(--border)',
         borderRadius: '10px', padding: '4px', overflowX: 'auto'
@@ -110,12 +111,12 @@ export function Fidelidade() {
           const Icon = t.icon;
           const active = tab === t.id;
           return (
-            <button key={t.id} onClick={() => setTab(t.id)} style={{
+            <button key={t.id} aria-pressed={active} onClick={() => setTab(t.id)} style={{
               flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'center',
               gap: '6px', padding: '8px 12px', border: 'none', borderRadius: '7px', cursor: 'pointer',
-              background: active ? 'var(--cor-primaria)' : 'transparent',
+              background: 'transparent',
               color: active ? 'var(--texto-sobre-primaria)' : 'var(--texto-secundario)',
-              fontSize: '14px', fontWeight: active ? 600 : 400, transition: 'all 0.15s',
+              fontSize: '14px', fontWeight: active ? 600 : 400, transition: 'color 0.15s',
               whiteSpace: 'nowrap'
             }}>
               <Icon size={18} />
@@ -132,7 +133,7 @@ export function Fidelidade() {
             </button>
           );
         })}
-      </div>
+      </SeletorDeslizante>
 
       {/* Content */}
       {tab === 'regras' && <TabRegras showToast={showToast} />}

@@ -1,3 +1,4 @@
+import { SeletorDeslizante } from '../../components/ui/SeletorDeslizante';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
@@ -422,14 +423,14 @@ export function PainelEquipe({ equipe, revisao, novo, editar, jornada, alterarSt
           <Plus size={18} /> Novo
         </button>
       </header>
-      <div className="vb-switch" role="group" aria-label="Visualização">
+      <SeletorDeslizante className="vb-switch" role="group" aria-label="Visualização">
         <button aria-pressed={!financeiro} onClick={() => setFinanceiro(false)}>
           Equipe
         </button>
         <button aria-pressed={financeiro} onClick={() => setFinanceiro(true)}>
           Comissões
         </button>
-      </div>
+      </SeletorDeslizante>
       <div className="vb-bodycol">
         <div className={financeiro ? 'vb-list vb-fin' : 'vb-list'}>
           {financeiro ? (

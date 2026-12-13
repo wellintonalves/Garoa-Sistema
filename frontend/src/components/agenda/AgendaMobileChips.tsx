@@ -1,3 +1,4 @@
+import { SeletorDeslizante } from '../ui/SeletorDeslizante';
 
 
 interface Barbeiro {
@@ -14,7 +15,7 @@ interface AgendaMobileChipsProps {
 
 export function AgendaMobileChips({ barbeiros, selecionado, onSelect, getColor }: AgendaMobileChipsProps) {
   return (
-    <div className="flex w-full overflow-x-auto scrollbar-hide snap-x gap-3 py-2 px-1">
+    <SeletorDeslizante variante="destaque" role="group" aria-label="Barbeiros" className="flex w-full overflow-x-auto scrollbar-hide snap-x gap-3 py-2 px-1">
       {barbeiros.map(b => {
         const isActive = b.id === selecionado;
         const color = getColor(b.id);
@@ -23,15 +24,16 @@ export function AgendaMobileChips({ barbeiros, selecionado, onSelect, getColor }
         return (
           <button
             key={b.id}
+            aria-pressed={isActive}
             onClick={() => onSelect(b.id)}
             className="snap-start shrink-0 flex items-center justify-center rounded-full px-4 transition-colors"
             style={{
-              minHeight: '44px',
+              minHeight: 'var(--alvo-mobile)',
               fontFamily: 'var(--fonte-interface)',
               fontSize: '14px',
               fontWeight: isActive ? 600 : 500,
               border: isActive ? `1px solid var(--cor-primaria)` : `1px solid var(--border)`,
-              background: isActive ? 'var(--cor-primaria)' : 'var(--bg-surface)',
+              background: 'transparent',
               color: isActive ? 'var(--texto-sobre-primaria)' : 'var(--text-primary)',
             }}
           >
@@ -48,6 +50,6 @@ export function AgendaMobileChips({ barbeiros, selecionado, onSelect, getColor }
           </button>
         );
       })}
-    </div>
+    </SeletorDeslizante>
   );
 }

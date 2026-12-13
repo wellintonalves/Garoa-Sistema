@@ -12,7 +12,8 @@
 .producao-cabecalho { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; }
 .producao-periodos { display: flex; flex-wrap: wrap; gap: 4px; padding: 4px; background: var(--bg-surface2); border-radius: 12px; }
 .producao-periodos button { padding: 0 14px; background: transparent; border-radius: 8px; }
-.producao-periodos button[aria-pressed=true] { background: var(--bg-card); box-shadow: 0 1px 3px var(--border); font-weight: 650; }
+.producao-periodos[data-deslizante] { --sd-cor: var(--bg-card); --sd-sombra: 0 1px 3px var(--border); }
+.producao-periodos button[aria-pressed=true] { font-weight: 650; }
 .producao-filtros { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin: 24px 0 12px; }
 .producao-filtros label { display: grid; gap: 6px; font-size: .8125rem; color: var(--texto-secundario); min-width: 0; }
 .producao-filtros input, .producao-filtros select { min-height: 48px; width: 100%; min-width: 0; }

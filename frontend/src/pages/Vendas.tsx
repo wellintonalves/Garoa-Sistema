@@ -1,3 +1,4 @@
+import { SeletorDeslizante } from '../components/ui/SeletorDeslizante';
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   Package,
@@ -547,7 +548,7 @@ export function Vendas() {
           precificados.
         </p>
       )}
-      <nav className="estoque-tabs" aria-label="Área de estoque">
+      <SeletorDeslizante as="nav" variante="estoque" className="estoque-tabs" aria-label="Área de estoque">
         <button
           aria-pressed={aba === "catalogo"}
           onClick={() => setAba("catalogo")}
@@ -560,7 +561,7 @@ export function Vendas() {
         >
           Histórico de vendas
         </button>
-      </nav>
+      </SeletorDeslizante>
       {aba === "catalogo" ? (
         <div className="estoque-layout">
           <section className="estoque-catalogo">
@@ -580,7 +581,7 @@ export function Vendas() {
                 <ArrowClockwise size={20} />
               </button>
             </div>
-            <div className="estoque-categorias" aria-label="Categorias">
+            <SeletorDeslizante variante="estoque" role="group" className="estoque-categorias" aria-label="Categorias">
               <button
                 aria-pressed={!categoria}
                 onClick={() => setCategoria("")}
@@ -596,7 +597,7 @@ export function Vendas() {
                   {c}
                 </button>
               ))}
-            </div>
+            </SeletorDeslizante>
             <p className="estoque-muted">
               {visiveis.length} produto(s) no catálogo
             </p>
@@ -782,7 +783,7 @@ export function Vendas() {
                   }
                 }}
               />
-              <div className="estoque-tipos-desconto">
+              <SeletorDeslizante variante="estoque" role="group" aria-label="Tipo de desconto" className="estoque-tipos-desconto">
                 {[
                   ["NENHUM", "Sem desconto"],
                   ["REAIS", "Reais"],
@@ -804,7 +805,7 @@ export function Vendas() {
                     {label}
                   </button>
                 ))}
-              </div>
+              </SeletorDeslizante>
               {tipoDesconto !== "NENHUM" && (
                 <label htmlFor="valor-desconto-produtos">
                   {tipoDesconto === "PONTOS"

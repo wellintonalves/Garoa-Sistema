@@ -636,10 +636,9 @@
   gap: 6px;
   flex-wrap: wrap;
 }
+.bb-segment button.btn-base { background: transparent; }
 .bb-segment [aria-pressed="true"] {
-  background: var(--cor-primaria-suave);
   color: var(--texto-principal);
-  outline: 1px solid var(--borda-media);
 }
 .bb-subsection {
   margin-top: 32px;

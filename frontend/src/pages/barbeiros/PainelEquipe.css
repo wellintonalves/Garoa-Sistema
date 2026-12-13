@@ -146,10 +146,9 @@
   overflow-wrap: anywhere;
   font-weight: 500;
 }
+.vb-equipe .vb-switch { --sd-cor: var(--paper); }
 .vb-equipe .vb-switch button[aria-pressed='true'] {
-  background: var(--paper);
   color: var(--fg);
-  box-shadow: var(--sombra-1);
   font-weight: 600;
 }
 .vb-equipe .vb-fields {

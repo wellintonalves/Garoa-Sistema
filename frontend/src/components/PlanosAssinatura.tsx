@@ -1,3 +1,4 @@
+import { SeletorDeslizante } from './ui/SeletorDeslizante';
 import { Check } from '@phosphor-icons/react';
 
 export type PlanoSaas = 'BASICO' | 'PRO';
@@ -15,12 +16,12 @@ export function valorPlano(centavos: number) {
 
 export function PeriodicidadeAssinatura({ valor, onChange }: { valor: PeriodicidadeSaas; onChange: (valor: PeriodicidadeSaas) => void }) {
   return <div className="flex justify-center mb-8 sm:mb-10" role="group" aria-label="Periodicidade da assinatura">
-    <div className="inline-flex rounded-full bg-[var(--superficie-2)] p-1 gap-1">
-      {(['MENSAL', 'ANUAL'] as const).map(periodo => <button key={periodo} type="button" aria-pressed={valor === periodo} onClick={() => onChange(periodo)} className={`min-h-12 px-5 sm:px-7 rounded-full text-sm font-medium transition-colors ${valor === periodo ? 'bg-[var(--texto-principal)] text-[var(--bg-surface)]' : 'text-[var(--texto-secundario)]'}`}>
+    <SeletorDeslizante variante="assinatura" className="inline-flex rounded-full bg-[var(--superficie-2)] p-1 gap-1">
+      {(['MENSAL', 'ANUAL'] as const).map(periodo => <button key={periodo} type="button" aria-pressed={valor === periodo} onClick={() => onChange(periodo)} className={`min-h-12 px-5 sm:px-7 rounded-full text-sm font-medium transition-colors ${valor === periodo ? 'text-[var(--bg-surface)]' : 'text-[var(--texto-secundario)]'}`}>
         {periodo === 'MENSAL' ? 'Mensal' : 'Anual'}
         {periodo === 'ANUAL' && <span className="ml-2 text-xs">−17%</span>}
       </button>)}
-    </div>
+    </SeletorDeslizante>
   </div>;
 }
 

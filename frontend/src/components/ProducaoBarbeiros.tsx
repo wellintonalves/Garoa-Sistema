@@ -1,3 +1,4 @@
+import { SeletorDeslizante } from './ui/SeletorDeslizante';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { GraficoProducao, dataCompletaProducao } from './GraficoProducao';
@@ -50,9 +51,9 @@ export function ProducaoBarbeiros({ barbeiroId }: { barbeiroId?: string }) {
   }}>
     <header className="producao-cabecalho">
       <div className="min-w-0"><Link className="producao-voltar" to={`/admin/barbeiros?${query}#producao-barbeiros`}><ArrowLeft size={18} /> Voltar aos barbeiros</Link><h1 id="producao-titulo">{barbeiro ? `Produção de ${barbeiro.nome}` : 'Produção do barbeiro'}</h1><p>Produção, comissões e serviços realizados.</p></div>
-      <div className="producao-periodos" aria-label="Período da produção">
+      <SeletorDeslizante role="group" className="producao-periodos" aria-label="Período da produção">
         {(['dia', 'semana', 'mes', 'intervalo'] as const).map(t => <button key={t} type="button" aria-pressed={tipo === t && (t !== 'dia' || referencia === hoje)} onClick={() => alterar({ periodo: t, ...(t === 'dia' ? { referencia: hoje } : {}) })}>{({ mes: 'Mês', semana: 'Semana', dia: 'Hoje', intervalo: 'Personalizado' })[t]}</button>)}
-      </div>
+      </SeletorDeslizante>
     </header>
     <div className="producao-filtros">
       {tipo === 'intervalo' ? <>

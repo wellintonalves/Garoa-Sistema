@@ -1,3 +1,4 @@
+import { SeletorDeslizante } from '../../../components/ui/SeletorDeslizante';
 import { useState, useEffect, useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ArrowLeft, WarningCircle, CalendarBlank } from '@phosphor-icons/react';
@@ -95,9 +96,9 @@ export function ClienteBarbeariaHistorico() {
         <h1 style={{ fontFamily: 'var(--fonte-serif)', fontSize: '24px', fontWeight: 600, color: 'var(--text-primary)' }}>Histórico</h1>
       </div>
 
-      <div className="flex gap-2 overflow-x-auto pb-2 mb-4 hide-scrollbar">
+      <SeletorDeslizante variante="suave" role="group" aria-label="Situação" className="flex gap-2 overflow-x-auto pb-2 mb-4 hide-scrollbar">
         {(['Todos', 'Concluídos', 'Cancelados'] as const).map(f => (
-          <button key={f} onClick={() => { setFiltro(f); setPagina(1); }}
+          <button key={f} aria-pressed={filtro === f} onClick={() => { setFiltro(f); setPagina(1); }}
             style={{
               padding: '6px 12px',
               borderRadius: '999px',
@@ -106,13 +107,13 @@ export function ClienteBarbeariaHistorico() {
               fontWeight: 500,
               whiteSpace: 'nowrap',
               border: filtro === f ? '1px solid var(--amber)' : '1px solid var(--borda)',
-              background: filtro === f ? 'rgba(var(--cor-primaria-rgb), 0.12)' : 'var(--superficie-1)',
+              background: 'transparent', minHeight: 'var(--alvo-mobile)',
               color: filtro === f ? 'var(--amber)' : 'var(--texto-secundario)'
             }}>
             {f}
           </button>
         ))}
-      </div>
+      </SeletorDeslizante>
 
       {filtrados.length === 0 ? (
         <div className="mt-8 border border-[var(--borda)] rounded-md bg-[var(--superficie-1)] p-8">

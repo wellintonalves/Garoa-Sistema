@@ -30,13 +30,9 @@
 .estoque-tipos-desconto button {
   border: 0;
   border-radius: 8px;
-  background: var(--bg-surface2);
+  background: transparent;
   color: var(--text-primary);
   padding: 8px;
-}
-.estoque-tipos-desconto button[aria-pressed="true"] {
-  box-shadow: inset 0 -2px var(--cor-primaria);
-  background: color-mix(in srgb, var(--cor-primaria) 18%, var(--bg-surface));
 }
 .estoque-page button {
   min-height: 48px;
@@ -113,13 +109,11 @@
   padding: 10px 18px;
   border-radius: 12px;
   color: var(--texto-secundario);
-  background: var(--bg-surface);
+  background: transparent;
 }
 .estoque-tabs button[aria-pressed="true"],
 .estoque-categorias button[aria-pressed="true"] {
   color: var(--text-primary);
-  background: color-mix(in srgb, var(--cor-primaria) 18%, var(--bg-surface));
-  box-shadow: inset 0 -2px var(--cor-primaria);
 }
 .estoque-layout {
   display: grid;

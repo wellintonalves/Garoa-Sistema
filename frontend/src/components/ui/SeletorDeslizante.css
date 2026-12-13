@@ -1,0 +1,53 @@
+[data-deslizante] {
+  position: relative;
+  isolation: isolate;
+  --sd-cor: var(--fundo-painel);
+  --sd-sombra: var(--sombra-1);
+}
+[data-deslizante='linha'] {
+  --sd-cor: transparent;
+  --sd-sombra: inset 0 -2px var(--amber);
+}
+[data-deslizante='estoque'] {
+  --sd-cor: color-mix(in srgb, var(--cor-primaria) 18%, var(--bg-surface));
+  --sd-sombra: inset 0 -2px var(--cor-primaria);
+}
+[data-deslizante='destaque'] {
+  --sd-cor: var(--cor-primaria);
+  --sd-sombra: none;
+}
+[data-deslizante='assinatura'] {
+  --sd-cor: var(--texto-principal);
+  --sd-sombra: none;
+}
+[data-deslizante='suave'] {
+  --sd-cor: var(--cor-primaria-suave);
+  --sd-sombra: inset 0 0 0 1px var(--borda-media);
+}
+[data-deslizante][data-marcado]::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  z-index: -1;
+  width: var(--sd-largura);
+  height: var(--sd-altura);
+  border-radius: var(--sd-raio);
+  background: var(--sd-cor);
+  box-shadow: var(--sd-sombra);
+  transform: translate3d(var(--sd-x), var(--sd-y), 0);
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-deslizante][data-marcado]::before {
+    transition-property: transform, width, height;
+    transition-duration: 380ms;
+    transition-timing-function: cubic-bezier(0.23, 0.83, 0.23, 1.055);
+  }
+}
+@media (forced-colors: active) {
+  [data-deslizante][data-marcado]::before {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+  }
+}
