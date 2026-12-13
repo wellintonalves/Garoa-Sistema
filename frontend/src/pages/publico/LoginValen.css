@@ -1,0 +1,834 @@
+.login-valen * {
+  box-sizing: border-box;
+}
+.login-valen {
+  --bg: var(--fundo-painel);
+  --main: var(--texto-principal);
+  --hint: var(--texto-secundario);
+  --brand: var(--cor-primaria);
+  --clay: var(--cor-primaria-texto);
+  --muted: color-mix(in srgb, var(--fundo-superficie) 78%, var(--bg));
+  --soft: color-mix(in srgb, var(--fundo-superficie) 37%, var(--bg));
+  --pill: var(--bg);
+}
+[data-tema='escuro'] .login-valen {
+  --pill: var(--fundo-superficie-3);
+  --soft: var(--fundo-superficie);
+  --muted: var(--fundo-superficie);
+  color-scheme: dark;
+}
+.login-valen,
+.login-valen h1,
+.login-valen p,
+.login-valen :is(button, a) {
+  margin: 0;
+}
+.login-valen {
+  font: 400 1.0625rem/1.32 var(--fonte-sans);
+  background: var(--bg);
+  color: var(--main);
+  letter-spacing: -0.012em;
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: anywhere;
+}
+@supports (font: -apple-system-body) and (-webkit-touch-callout: none) {
+  .login-valen {
+    font: -apple-system-body;
+    font-family: var(--fonte-sans);
+    line-height: 1.32;
+  }
+}
+.login-valen :is(button, a),
+.login-valen input,
+.login-valen select {
+  font: inherit;
+  background: transparent;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  letter-spacing: inherit;
+  min-width: 0;
+}
+.login-valen :is(button, a),
+.login-valen select {
+  cursor: pointer;
+}
+.login-valen :is(button, a) {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 48px;
+  gap: 8px;
+  font-weight: 500;
+  line-height: 1.17;
+  transition:
+    color 0.15s,
+    background 0.15s,
+    transform 0.15s;
+}
+.login-valen :is(button, a):active {
+  transform: scale(0.98);
+}
+.login-valen :is(button, a):focus-visible,
+.login-valen .box:focus-within {
+  outline: 2px solid var(--clay);
+  outline-offset: 3px;
+}
+.login-valen :is(button, a) svg,
+.login-valen .box svg {
+  flex: none;
+}
+.login-valen [hidden] {
+  display: none !important;
+}
+.login-valen {
+  --g: clamp(32px, 4vw, 78px);
+  display: grid;
+  grid-template-columns: 50fr 50fr;
+  grid-template-rows: auto 1fr auto;
+  min-height: 100svh;
+  max-width: 2040px;
+  margin: auto;
+}
+.login-valen header,
+.login-valen footer,
+.login-valen .pair,
+.login-valen .brand,
+.login-valen footer > div,
+.login-valen .sub {
+  display: flex;
+  align-items: center;
+}
+.login-valen header,
+.login-valen footer,
+.login-valen .pair {
+  justify-content: space-between;
+  gap: 6px 12px;
+  flex-wrap: wrap;
+}
+.login-valen header,
+.login-valen footer {
+  padding-inline: var(--g);
+  grid-column: 1;
+}
+.login-valen header {
+  padding-top: clamp(20px, 4vh, 48px);
+}
+.login-valen .brand {
+  gap: 10px;
+  font-size: 1.35em;
+  letter-spacing: -0.055em;
+  font-weight: 700;
+}
+.login-valen .brand strong {
+  background: var(--brand);
+  color: var(--texto-sobre-primaria);
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  font-size: 25px;
+  letter-spacing: -0.05em;
+  padding-right: 1px;
+}
+.login-valen .brand b {
+  font-weight: 400;
+}
+.login-valen .valen-instalar button {
+  color: var(--hint);
+  font-size: 0.89em;
+}
+.login-valen .valen-instalar button svg {
+  width: 19px;
+  color: var(--clay);
+}
+.login-valen .scene {
+  grid-area: 1/2/4/3;
+  position: relative;
+  overflow: hidden;
+  border-radius: 24px;
+  margin: 16px 16px 16px 0;
+  background: var(--muted);
+  min-width: 0;
+}
+.login-valen .shop {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  inset: 0;
+  display: block;
+}
+[data-tema='escuro'] .login-valen .shop {
+  filter: brightness(0.72) saturate(0.82);
+}
+.login-valen .entry {
+  width: min(420px, 100% - 2 * var(--g));
+  margin: auto;
+  padding-block: 52px 38px;
+  min-width: 0;
+}
+.login-valen h1 {
+  font-family: var(--fonte-serif);
+  font-weight: 400;
+  letter-spacing: -0.057em;
+  line-height: 1.08;
+}
+.login-valen h1 {
+  font-size: clamp(2.75em, 4.25vw, 3.8em);
+}
+.login-valen h1 span {
+  color: var(--brand);
+}
+.login-valen nav {
+  --sd-cor: var(--pill);
+  --sd-sombra: 0 1px 4px var(--borda-sutil), 0 1px 1px var(--borda-sutil);
+  background: var(--muted);
+  border-radius: 16px;
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin: 23px 0 31px;
+}
+.login-valen nav button {
+  flex: 1;
+  min-width: 0;
+  border-radius: 12px;
+  padding: 6px 4px;
+  color: var(--hint);
+  font-size: 0.94em;
+  font-weight: 500;
+  overflow-wrap: anywhere;
+}
+.login-valen nav [aria-pressed='true'] {
+  color: var(--main);
+  font-weight: 600;
+}
+.login-valen .field {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+}
+.login-valen .field + .field {
+  margin-top: 22px;
+}
+.login-valen label {
+  font-size: 0.94em;
+  font-weight: 600;
+}
+.login-valen .pair {
+  align-items: center;
+}
+.login-valen #forgot {
+  font-size: 0.88em;
+  margin-block: -14px;
+}
+.login-valen .text {
+  color: var(--clay);
+  font-weight: 500;
+}
+.login-valen #signup {
+  font-weight: 600;
+}
+.login-valen .box {
+  display: flex;
+  align-items: center;
+  border-radius: 15px;
+  background: var(--soft);
+  min-height: 56px;
+  padding: 0 4px 0 17px;
+  border: 1px solid var(--borda-media);
+  color: var(--main);
+  gap: 4px;
+}
+.login-valen .box button,
+.login-valen #theme {
+  color: var(--hint);
+  width: 48px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.login-valen .box input,
+.login-valen .box select {
+  display: block;
+  width: 100%;
+  min-height: 54px;
+  outline: none;
+  font-size: 1em;
+  cursor: pointer;
+}
+.login-valen .box input::placeholder {
+  color: var(--texto-placeholder);
+  opacity: 1;
+}
+.login-valen .box select {
+  appearance: none;
+  position: relative;
+  z-index: 1;
+  padding-right: 30px;
+}
+.login-valen .box select + svg {
+  margin-left: -35px;
+  margin-right: 10px;
+}
+.login-valen #pass::placeholder {
+  letter-spacing: 0.095em;
+}
+.login-valen .valen-instalar button:hover,
+.login-valen .text:hover,
+.login-valen footer a:hover,
+.login-valen #eye:hover {
+  color: var(--main);
+}
+.login-valen #enter {
+  background: var(--brand);
+  color: var(--texto-sobre-primaria);
+  width: 100%;
+  min-height: 56px;
+  border-radius: 16px;
+  margin-top: 26px;
+  font-size: 1.04em;
+  font-weight: 600;
+  gap: 10px;
+  padding: 13px;
+}
+.login-valen #enter:hover {
+  background: color-mix(in srgb, var(--brand) 94%, var(--main));
+}
+.login-valen #enter svg {
+  width: 20px;
+}
+.login-valen .sub {
+  color: var(--hint);
+  justify-content: center;
+  gap: 0 6px;
+  flex-wrap: wrap;
+  font-size: 0.94em;
+  margin-top: 15px;
+}
+.login-valen footer {
+  color: var(--hint);
+  padding-bottom: clamp(12px, 3vh, 36px);
+  font-size: 0.84em;
+}
+.login-valen footer a {
+  font-weight: 400;
+}
+.login-valen footer > div {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.login-valen footer i {
+  font-style: normal;
+}
+.login-valen #theme {
+  background: var(--muted);
+  margin-right: -5px;
+}
+.login-valen #theme svg {
+  width: 20px;
+}
+@media (min-width: 901px) and (max-height: 820px) {
+  .login-valen .entry {
+    padding-block: 30px 18px;
+  }
+  .login-valen nav {
+    margin-block: 15px 24px;
+  }
+  .login-valen header {
+    padding-top: 18px;
+  }
+  .login-valen footer {
+    padding-bottom: 14px;
+  }
+}
+@media (max-width: 900px) {
+  .login-valen {
+    --g: clamp(20px, 6vw, 36px);
+    width: min(100%, 550px);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    min-height: 100svh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+  }
+  .login-valen header {
+    padding-top: 12px;
+    gap: 4px;
+  }
+  .login-valen .brand {
+    font-size: 1.16em;
+    gap: 8px;
+  }
+  .login-valen .brand strong {
+    width: 33px;
+    height: 33px;
+    border-radius: 10px;
+    font-size: 22px;
+  }
+  .login-valen .valen-instalar button {
+    font-size: 0.86em;
+    gap: 6px;
+  }
+  .login-valen .scene {
+    grid-area: 2/1/3/2;
+    margin: 13px var(--g) 0;
+    border-radius: 18px;
+    height: clamp(120px, 20svh, 230px);
+  }
+  .login-valen .entry {
+    width: calc(100% - 2 * var(--g));
+    padding-block: 30px 15px;
+  }
+  .login-valen h1 {
+    font-size: 2.53em;
+  }
+  .login-valen nav {
+    margin: 14px 0 22px;
+  }
+  .login-valen nav button {
+    font-size: 0.92em;
+  }
+  .login-valen .field + .field {
+    margin-top: 19px;
+  }
+  .login-valen #enter {
+    margin-top: 22px;
+  }
+  .login-valen .sub {
+    margin-top: 9px;
+  }
+  .login-valen footer {
+    padding-bottom: 11px;
+  }
+  .login-valen footer > div {
+    gap: 9px;
+  }
+}
+@media (max-width: 900px) and (max-height: 805px) {
+  .login-valen .scene {
+    height: clamp(92px, calc(33svh - 128px), 133px);
+    margin-top: 6px;
+  }
+  .login-valen .entry {
+    padding-block: 22px 6px;
+  }
+  .login-valen nav {
+    margin-block: 9px 17px;
+  }
+  .login-valen #enter {
+    margin-top: 18px;
+  }
+  .login-valen .sub {
+    margin-top: 6px;
+  }
+  .login-valen .field + .field {
+    margin-top: 16px;
+  }
+  .login-valen header {
+    padding-top: 6px;
+  }
+  .login-valen footer {
+    padding-bottom: 6px;
+  }
+}
+@media (max-width: 900px) and (max-height: 652px) {
+  .login-valen .scene {
+    display: none;
+  }
+  .login-valen .entry {
+    padding-top: 18px;
+  }
+  .login-valen h1 {
+    font-size: 2.27em;
+  }
+}
+@media (max-width: 375px) {
+  .login-valen {
+    --g: 18px;
+  }
+  .login-valen .brand {
+    font-size: 1.05em;
+  }
+  .login-valen .valen-instalar button {
+    font-size: 0.82em;
+  }
+  .login-valen nav button {
+    font-size: 0.86em;
+  }
+}
+@media (max-width: 55rem) and (orientation: landscape) and (max-height: 510px) {
+  .login-valen {
+    max-width: 530px;
+  }
+  .login-valen .scene {
+    display: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-valen * {
+    transition: none !important;
+  }
+}
+.login-valen .entry {
+  container-type: inline-size;
+}
+.login-valen nav button {
+  word-break: normal;
+  overflow-wrap: normal;
+}
+@container (max-width:15.65em) {
+  .login-valen nav {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-auto-rows: 1fr;
+  }
+  .login-valen nav button {
+    flex: auto;
+  }
+  .login-valen .pair {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+  }
+  .login-valen #forgot {
+    margin: 0;
+  }
+}
+@container (max-width:19em) {
+  .login-valen .pair {
+    gap: 8px;
+  }
+}
+@media (max-width: 900px) and (min-height: 653px) and (max-height: 700px) {
+  .login-valen .entry {
+    padding: 18px 0 0;
+  }
+  .login-valen .scene {
+    height: 93px;
+    margin-top: 3px;
+  }
+  .login-valen .field + .field {
+    margin-top: 14px;
+  }
+  .login-valen nav {
+    margin: 7px 0 15px;
+  }
+  .login-valen #enter {
+    margin-top: 16px;
+  }
+  .login-valen h1 {
+    font-size: 2.35em;
+  }
+  .login-valen .sub {
+    margin-top: 2px;
+  }
+}
+@media (min-width: 550px) and (max-width: 900px) and (min-height: 920px) {
+  .login-valen .scene {
+    height: 28svh;
+    max-height: 316px;
+  }
+  .login-valen .entry {
+    padding-top: 10px;
+  }
+}
+@media (max-width: 340px) {
+  .login-valen .brand {
+    font-size: 1em;
+  }
+  .login-valen footer > div {
+    gap: 6px;
+  }
+  .login-valen .sub {
+    font-size: 0.88em;
+  }
+}
+@media (min-width: 901px) and (max-width: 1050px) {
+  .login-valen {
+    grid-template-columns: 53fr 47fr;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .login-valen #enter svg {
+    transition: transform 0.2s ease;
+  }
+  .login-valen #enter:hover svg {
+    transform: translateX(3px);
+  }
+}
+
+[data-tema='escuro'] .login-valen #enter {
+  background: color-mix(in srgb, var(--brand) 77%, var(--main));
+}
+@media (min-width: 901px) {
+  .login-valen .scene {
+    max-height: min(1440px, 68vw);
+    align-self: center;
+    height: calc(100% - 32px);
+  }
+}
+@container (max-width:15.65em) {
+  .login-valen h1 {
+    font-size: clamp(1.6em, 16cqi, 2.4em);
+  }
+}
+@media (min-width: 901px) and (max-width: 1120px) and (orientation: portrait) {
+  .login-valen .scene {
+    max-height: 64vw;
+  }
+}
+.login-valen .sub {
+  min-height: 48px;
+}
+.login-valen .shop * {
+  pointer-events: none;
+}
+.login-valen .shop .giro {
+  animation: fachada-girar 1.2s linear infinite;
+}
+.login-valen .shop .copa {
+  animation: fachada-balanco 6s ease-in-out infinite;
+  transform-origin: 0 0;
+}
+.login-valen .shop .ramo {
+  animation: fachada-ramagem 4s ease-in-out infinite;
+  transform-origin: 0 0;
+}
+.login-valen .shop .vaso {
+  animation: fachada-planta 4s ease-in-out infinite;
+  transform-origin: 0 0;
+}
+.login-valen .shop .pendente {
+  animation: fachada-pendulo 4s ease-in-out infinite;
+  transform-origin: 0 0;
+}
+.login-valen .shop .p383 {
+  animation-delay: -0.6s;
+}
+.login-valen .shop .luz {
+  animation: fachada-brilho 6s ease-in-out infinite;
+}
+.login-valen .shop .estrela {
+  animation: fachada-cintilar 6s ease-in-out infinite;
+  transform-origin: 0 0;
+}
+.login-valen .shop .e1 {
+  animation-delay: -2.8s;
+}
+.login-valen .shop .onda {
+  animation: fachada-vento 6s ease-in-out infinite;
+}
+.login-valen .shop .sono {
+  animation: fachada-respirar 3s ease-in-out infinite;
+  transform-origin: 0 0;
+}
+.login-valen .shop .cauda {
+  animation: fachada-cauda 6s ease-in-out infinite;
+  transform-origin: 0 0;
+}
+.login-valen .shop .folha {
+  animation: fachada-cair 12s linear infinite;
+  transform-origin: 0 0;
+}
+.login-valen .shop .volta {
+  animation: fachada-volta 1.5s ease-in-out infinite;
+  transform-origin: 0 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .login-valen .scene .shop * {
+    animation: none;
+  }
+}
+@keyframes fachada-girar {
+  to {
+    transform: translateY(-44px);
+  }
+}
+@keyframes fachada-balanco {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  32% {
+    transform: rotate(2.2deg);
+  }
+  48% {
+    transform: rotate(0.4deg);
+  }
+  70% {
+    transform: rotate(1.4deg);
+  }
+}
+@keyframes fachada-ramagem {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  45% {
+    transform: rotate(4deg);
+  }
+}
+@keyframes fachada-planta {
+  0%,
+  100% {
+    transform: rotate(-1.2deg);
+  }
+  45% {
+    transform: rotate(2deg);
+  }
+}
+@keyframes fachada-pendulo {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+@keyframes fachada-brilho {
+  0%,
+  100% {
+    opacity: 0.32;
+  }
+  47% {
+    opacity: 0.84;
+  }
+}
+@keyframes fachada-cintilar {
+  0%,
+  8%,
+  45%,
+  100% {
+    transform: scale(1);
+    fill: var(--estrela-base);
+  }
+  26% {
+    transform: scale(1.42);
+    fill: var(--estrela-brilho);
+  }
+}
+@keyframes fachada-vento {
+  0%,
+  18%,
+  87%,
+  100% {
+    transform: scaleY(1);
+  }
+  41% {
+    transform: scaleY(0.83) skewX(-3deg);
+  }
+  56% {
+    transform: scaleY(0.98);
+  }
+  68% {
+    transform: scaleY(0.91) skewX(-1deg);
+  }
+}
+@keyframes fachada-respirar {
+  0%,
+  100% {
+    transform: scaleY(1);
+  }
+  46% {
+    transform: scaleY(1.067);
+  }
+}
+@keyframes fachada-cauda {
+  0%,
+  45%,
+  73%,
+  100% {
+    transform: rotate(0);
+  }
+  55% {
+    transform: rotate(-25deg);
+  }
+  65% {
+    transform: rotate(-4deg);
+  }
+}
+@keyframes fachada-cair {
+  0% {
+    transform: translate(718px, 90px);
+    opacity: 0;
+  }
+  5% {
+    transform: translate(647px, 179px);
+    opacity: 1;
+  }
+  14% {
+    transform: translate(672px, 283px);
+  }
+  25% {
+    transform: translate(571px, 407px);
+  }
+  34% {
+    transform: translate(592px, 527px);
+  }
+  43% {
+    transform: translate(501px, 622px);
+  }
+  53% {
+    transform: translate(559px, 743px);
+  }
+  62% {
+    transform: translate(459px, 842px);
+  }
+  69% {
+    transform: translate(486px, 897px);
+    opacity: 1;
+  }
+  76%,
+  100% {
+    transform: translate(499px, 899px);
+    opacity: 0;
+  }
+}
+@keyframes fachada-volta {
+  0%,
+  100% {
+    transform: rotate(35deg) scaleY(0.6);
+  }
+  52% {
+    transform: rotate(-52deg) scaleY(1);
+  }
+}
+body:has(.login-valen) {
+  background: var(--fundo-painel);
+}
+.login-valen a {
+  text-decoration: none;
+}
+.login-valen .box input {
+  cursor: text;
+}
+.login-valen .valen-instalar {
+  width: auto;
+  max-width: 100%;
+}
+.login-valen .valen-instalar button {
+  padding: 0;
+  font-family: inherit;
+}
+.login-valen .aviso {
+  color: var(--clay);
+  margin: 0 0 14px;
+  font-size: 0.94em;
+}
+.login-valen [role='alert'] {
+  color: var(--erro);
+}
+.login-valen button:disabled {
+  cursor: wait;
+  opacity: 0.75;
+}
+.login-valen .box option {
+  color: var(--main);
+  background: var(--bg);
+}
+.login-valen nav button {
+  transition: color 0.2s;
+}

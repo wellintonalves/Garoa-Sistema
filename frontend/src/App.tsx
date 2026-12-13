@@ -42,7 +42,7 @@ const Historico = lazy(() => import('./pages/tenant/app/Historico').then(m => ({
 const FidelidadeTenant = lazy(() => import('./pages/tenant/app/FidelidadeTenant').then(m => ({ default: m.FidelidadeTenant })));
 const Perfil = lazy(() => import('./pages/tenant/app/Perfil').then(m => ({ default: m.Perfil })));
 
-const ClienteLoginPrincipal = lazy(() => import('./pages/cliente/ClienteLoginPrincipal').then(m => ({ default: m.ClienteLoginPrincipal })));
+const LoginValen = lazy(() => import('./pages/publico/LoginValen'));
 const ClienteCadastro = lazy(() => import('./pages/cliente/ClienteCadastro').then(m => ({ default: m.ClienteCadastro })));
 const ClienteHome = lazy(() => import('./pages/cliente/ClienteHome').then(m => ({ default: m.ClienteHome })));
 const ClienteBarbeariaInicio = lazy(() => import('./pages/cliente/barbearia/ClienteBarbeariaInicio').then(m => ({ default: m.ClienteBarbeariaInicio })));
@@ -54,12 +54,10 @@ const ClienteBarbeariaHistorico = lazy(() => import('./pages/cliente/barbearia/C
 const Convite = lazy(() => import('./pages/cliente/Convite').then(m => ({ default: m.Convite })));
 
 
-const AdminLogin = lazy(() => import('./pages/admin/AdminLogin').then(m => ({ default: m.AdminLogin })));
 const AdminPrimeiroAcesso = lazy(() => import('./pages/admin/AdminPrimeiroAcesso').then(m => ({ default: m.AdminPrimeiroAcesso })));
 const AdminChat = lazy(() => import('./pages/admin/AdminChat').then(m => ({ default: m.AdminChat })));
 const AdminFidelidade = lazy(() => import('./pages/admin/Fidelidade').then(m => ({ default: m.Fidelidade })));
 
-const BarbeiroLoginPage = lazy(() => import('./pages/barbeiro/BarbeiroLoginPage').then(m => ({ default: m.BarbeiroLoginPage })));
 const BarbeiroHoje = lazy(() => import('./pages/barbeiro/BarbeiroHoje').then(m => ({ default: m.BarbeiroHoje })));
 const BarbeiroAgenda = lazy(() => import('./pages/barbeiro/BarbeiroAgenda').then(m => ({ default: m.BarbeiroAgenda })));
 const BarbeiroComissoes = lazy(() => import('./pages/barbeiro/BarbeiroComissoes').then(m => ({ default: m.BarbeiroComissoes })));
@@ -91,7 +89,7 @@ export function App() {
                   <Route path="/termos-de-uso" element={<ErrorBoundary><DocumentoLegal tipo="termos" /></ErrorBoundary>} />
                   <Route path="/politica-de-privacidade" element={<ErrorBoundary><DocumentoLegal tipo="privacidade" /></ErrorBoundary>} />
                   {/* === Tela Principal — Login do Cliente === */}
-                  <Route path="/" element={<ClienteLoginPrincipal />} />
+                  <Route path="/" element={<ErrorBoundary><LoginValen perfil="cliente" /></ErrorBoundary>} />
                   <Route path="/cadastro" element={<ClienteCadastro />} />
                   <Route path="/verificar-email" element={<VerificarEmail />} />
                   <Route path="/recuperar-senha" element={<RecuperarSenha />} />
@@ -111,11 +109,11 @@ export function App() {
                   </Route>
 
                   {/* === Login do Administrador === */}
-                  <Route path="/admin/login" element={<AdminLogin />} />
+                  <Route path="/admin/login" element={<ErrorBoundary><LoginValen perfil="admin" /></ErrorBoundary>} />
                   <Route path="/admin/primeiro-acesso" element={<AdminPrimeiroAcesso />} />
 
                   {/* === Login do Barbeiro === */}
-                  <Route path="/barbeiro/login" element={<BarbeiroLoginPage />} />
+                  <Route path="/barbeiro/login" element={<ErrorBoundary><LoginValen perfil="barbeiro" /></ErrorBoundary>} />
 
                   {/* === App do Barbeiro (após login) === */}
                   <Route path="/barbeiro" element={<BarbeiroLayout />}>
