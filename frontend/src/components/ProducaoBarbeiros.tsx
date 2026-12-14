@@ -1,8 +1,11 @@
+import api from '../api/client';
+import type { Barbeiro } from '../pages/barbeiros/PainelEquipe';
+import { Seletor, SeletorMes } from './ui/Seletor';
 import { SeletorDeslizante } from './ui/SeletorDeslizante';
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { GraficoProducao, dataCompletaProducao } from './GraficoProducao';
-import { ArrowLeft, CaretLeft, CaretRight } from '@phosphor-icons/react';
+import { ArrowLeft, CaretLeft, CaretRight, Wallet } from '@phosphor-icons/react';
 import { SkeletonCard } from './Skeleton';
 import { useProducao, moeda, data, pagamentos } from '../hooks/useProducao';
 import { distribuirPagamentos } from '../utils/distribuicaoPagamento';
@@ -13,6 +16,15 @@ import './ProducaoBarbeiros.css';
 export function ProducaoBarbeiros({ barbeiroId }: { barbeiroId?: string }) {
   const { hoje, tipo, referencia, inicio, fim, pagamento, alterar, query, periodo, valido,
     carregando, erro, resultado, recarregar } = useProducao(barbeiroId);
+  const navegarPara = useNavigate();
+  const [equipe, setEquipe] = useState<Barbeiro[]>([]);
+  useEffect(() => {
+    const ctrl = new AbortController();
+    api.get<Barbeiro[]>('/barbeiros?todos=true', { signal: ctrl.signal })
+      .then(({data}) => { if (!ctrl.signal.aborted) setEquipe(data ?? []); })
+      .catch(() => { /* O título da produção continua disponível sem a lista. */ });
+    return () => ctrl.abort();
+  }, []);
   const [diaSelecionado, setDiaSelecionado] = useState<string | null>(null);
   const [horaSelecionada, setHoraSelecionada] = useState<string | null>(null);
 
@@ -44,13 +56,22 @@ export function ProducaoBarbeiros({ barbeiroId }: { barbeiroId?: string }) {
   return <section id="producao-barbeiros" className="producao card" aria-labelledby="producao-titulo" tabIndex={-1} onKeyDown={e => {
     if (!diaAtivo || e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !['ArrowLeft', 'ArrowRight'].includes(e.key)) return;
     const alvo = e.target as HTMLElement;
-    if (alvo.closest('input, select, textarea, [contenteditable]:not([contenteditable="false"]), [role="slider"], .evolucao')) return;
+    if (alvo.closest('button.vs-campo, input, select, textarea, [contenteditable]:not([contenteditable="false"]), [role="slider"], .evolucao')) return;
     e.preventDefault();
     e.currentTarget.focus({ preventScroll: true });
     alterar({ periodo: 'dia', referencia: deslocarDia(diaAtivo, e.key === 'ArrowLeft' ? -1 : 1) });
   }}>
     <header className="producao-cabecalho">
-      <div className="min-w-0"><Link className="producao-voltar" to={`/admin/barbeiros?${query}#producao-barbeiros`}><ArrowLeft size={18} /> Voltar aos barbeiros</Link><h1 id="producao-titulo">{barbeiro ? `Produção de ${barbeiro.nome}` : 'Produção do barbeiro'}</h1><p>Produção, comissões e serviços realizados.</p></div>
+      <div className="min-w-0"><Link className="producao-voltar" to={`/admin/barbeiros?${query}#producao-barbeiros`}><ArrowLeft size={18} /> Voltar aos barbeiros</Link>
+        <h1 id="producao-titulo">
+          {barbeiroId && equipe.some(b => b.id === barbeiroId) ? <>Produção de{' '}
+            <Seletor titulo="Barbeiro" className="producao-nome" buscar value={barbeiroId}
+              onChange={e => navegarPara('/admin/barbeiros/' + encodeURIComponent(e.target.value) + '/producao?' + query)}>
+              {equipe.map(b => <option key={b.id} value={b.id} data-foto={b.foto ?? undefined}>{b.usuario.nome}{b.ativo ? '' : ' (inativo)'}</option>)}
+            </Seletor>
+          </> : barbeiro ? 'Produção de ' + barbeiro.nome : 'Produção do barbeiro'}
+        </h1>
+      </div>
       <SeletorDeslizante role="group" className="producao-periodos" aria-label="Período da produção">
         {(['dia', 'semana', 'mes', 'intervalo'] as const).map(t => <button key={t} type="button" aria-pressed={tipo === t && (t !== 'dia' || referencia === hoje)} onClick={() => alterar({ periodo: t, ...(t === 'dia' ? { referencia: hoje } : {}) })}>{({ mes: 'Mês', semana: 'Semana', dia: 'Hoje', intervalo: 'Personalizado' })[t]}</button>)}
       </SeletorDeslizante>
@@ -59,12 +80,21 @@ export function ProducaoBarbeiros({ barbeiroId }: { barbeiroId?: string }) {
       {tipo === 'intervalo' ? <>
         <label>De<input type="date" className="ds-input" value={inicio} onChange={e => alterar({ inicio: e.target.value })} /></label>
         <label>Até<input type="date" className="ds-input" value={fim} onChange={e => alterar({ fim: e.target.value })} /></label>
-      </> : <div className="producao-navegacao">
+      </> : tipo === 'mes' ? (
+        <div className="producao-mensal">
+          <span>Mês de referência</span>
+          <div className="producao-navegacao" data-ancora-mes>
+            <button type="button" onClick={() => navegar(-1)} aria-label="Mês anterior"><CaretLeft size={18} /></button>
+            <SeletorMes valor={referencia.slice(0, 7)} alterar={mes => alterar({ referencia: mes + '-01' })} />
+            <button type="button" onClick={() => navegar(1)} aria-label="Próximo mês"><CaretRight size={18} /></button>
+          </div>
+        </div>
+      ) : <div className="producao-navegacao">
         <button type="button" onClick={() => navegar(-1)} aria-label="Período anterior"><CaretLeft size={18} /></button>
-        <label>{tipo === 'mes' ? 'Mês de referência' : tipo === 'semana' ? 'Uma data da semana' : 'Data'}<input className="ds-input" type={tipo === 'mes' ? 'month' : 'date'} value={tipo === 'mes' ? referencia.slice(0, 7) : referencia} onChange={e => { if (e.target.value) alterar({ referencia: tipo === 'mes' ? `${e.target.value}-01` : e.target.value }); }} /></label>
+        <label>{tipo === 'semana' ? 'Uma data da semana' : 'Data'}<input className="ds-input" type="date" value={referencia} onChange={e => { if (e.target.value) alterar({ referencia: e.target.value }); }} /></label>
         <button type="button" onClick={() => navegar(1)} aria-label="Próximo período"><CaretRight size={18} /></button>
       </div>}
-      <label>Forma de pagamento<select aria-label="Forma de pagamento" className="ds-select" value={pagamento} onChange={e => alterar({ pagamento: e.target.value })}>{Object.entries(pagamentos).map(([valor, nome]) => <option key={valor} value={valor}>{nome}</option>)}</select></label>
+      <label>Forma de pagamento<Seletor icone={<Wallet size={20} />} titulo="Forma de pagamento" aria-label="Forma de pagamento" className="ds-select" value={pagamento} onChange={e => alterar({ pagamento: e.target.value })}>{Object.entries(pagamentos).map(([valor, nome]) => <option key={valor} value={valor}>{nome}</option>)}</Seletor></label>
     </div>
     {!valido ? <p role="alert">Informe a data inicial e a final, nessa ordem.</p> : carregando ? <div role="status" aria-label="Carregando produção" className="producao-cards"><SkeletonCard /><SkeletonCard /><SkeletonCard /></div> : erro ?
       <div role="alert" className="producao-erro"><p>{erro}</p><button type="button" onClick={recarregar}>Tentar novamente</button></div> : <>

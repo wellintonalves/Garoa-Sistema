@@ -1,3 +1,4 @@
+import { Seletor } from '../components/ui/Seletor';
 import { useEffect, useState, useRef } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { CurrencyDollar, Users, Scissors, TrendUp as TrendingUp, WarningCircle, PencilSimple, X, Trash, Plus } from '@phosphor-icons/react';
@@ -280,38 +281,38 @@ export function Relatorios() {
         </div>
         <div className="min-w-0">
           <label htmlFor="relatorio-natureza" className="input-label">Tipo de lançamento</label>
-          <select id="relatorio-natureza" className="ds-select min-h-12 w-full min-w-0" value={filtros.natureza} onChange={e => setFiltros({ ...filtros, natureza: e.target.value as Natureza, barbeiroId: 'todos', produtoId: 'todos' })}>
+          <Seletor titulo="Tipo de lançamento" id="relatorio-natureza" className="ds-select min-h-12 w-full min-w-0" value={filtros.natureza} onChange={e => setFiltros({ ...filtros, natureza: e.target.value as Natureza, barbeiroId: 'todos', produtoId: 'todos' })}>
             <option value="todos">Todos</option>
             <option value="produtos">Produtos</option>
             <option value="servicos">Serviços</option>
-          </select>
+          </Seletor>
         </div>
         <div className="min-w-0">
           {filtros.natureza === 'produtos' ? <>
             <label htmlFor="relatorio-produto" className="input-label">Produto</label>
-            <select id="relatorio-produto" value={filtros.produtoId} onChange={e => setFiltros({ ...filtros, produtoId: e.target.value })} disabled={carregandoProdutos || erroProdutos} className="ds-select min-h-12 w-full min-w-0">
+            <Seletor titulo="Produto" id="relatorio-produto" value={filtros.produtoId} onChange={e => setFiltros({ ...filtros, produtoId: e.target.value })} disabled={carregandoProdutos || erroProdutos} className="ds-select min-h-12 w-full min-w-0">
               <option value="todos">{carregandoProdutos ? 'Carregando produtos…' : 'Todos os produtos'}</option>
               {(produtos ?? []).map(p => <option key={p.id} value={p.id}>{p.nome}</option>)}
-            </select>
+            </Seletor>
             {erroProdutos && <p role="alert" className="text-sm mt-2">Não foi possível carregar os produtos. <button type="button" className="btn-secondary min-h-12" style={{ minHeight: 48 }} onClick={() => setRevisaoProdutos(v => v + 1)}>Tentar novamente</button></p>}
           </> : <>
             <label htmlFor="relatorio-barbeiro" className="input-label">Barbeiro</label>
-            <select id="relatorio-barbeiro" value={filtros.barbeiroId} onChange={e => setFiltros({ ...filtros, barbeiroId: e.target.value })} className="ds-select min-h-12 w-full min-w-0">
+            <Seletor titulo="Barbeiro" id="relatorio-barbeiro" value={filtros.barbeiroId} onChange={e => setFiltros({ ...filtros, barbeiroId: e.target.value })} className="ds-select min-h-12 w-full min-w-0">
               <option value="todos">Todos os barbeiros</option>
               {(barbeiros ?? []).map(b => <option key={b.id} value={b.id}>{b.usuario.nome}</option>)}
-            </select>
+            </Seletor>
           </>}
         </div>
         <div className="min-w-0">
           <label htmlFor="relatorio-pagamento" className="input-label">Forma de pagamento</label>
-          <select id="relatorio-pagamento" className="ds-select min-h-12 w-full min-w-0" value={filtros.pagamento} onChange={e => setFiltros({ ...filtros, pagamento: e.target.value })}>
+          <Seletor titulo="Forma de pagamento" id="relatorio-pagamento" className="ds-select min-h-12 w-full min-w-0" value={filtros.pagamento} onChange={e => setFiltros({ ...filtros, pagamento: e.target.value })}>
             <option value="todos">Todos</option>
             <option value="PIX">Pix</option>
             <option value="DINHEIRO">Dinheiro</option>
             <option value="CARTAO">Cartão (crédito e débito)</option>
             <option value="CARTAO_CREDITO">Crédito</option>
             <option value="CARTAO_DEBITO">Débito</option>
-          </select>
+          </Seletor>
         </div>
         <div className="flex justify-end min-w-0">
           <button type="button" className="btn-secondary" style={{ minHeight: 48 }} onClick={limparFiltros} disabled={!temFiltros}>Limpar filtros</button>
@@ -509,14 +510,14 @@ export function Relatorios() {
             <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
                             <div>
                 <label className="input-label">Serviço Realizado</label>
-                <select
+                <Seletor titulo="Serviço realizado"
                   className="ds-select"
                   value={valoresEdit.servicoId}
                   onChange={e => setValoresEdit({...valoresEdit, servicoId: e.target.value})}
                 >
                   <option value="">Selecione (ou deixe em branco)</option>
                   {servicos.map(s => <option key={s.id} value={s.id}>{s.nome} - {fmt(s.preco)}</option>)}
-                </select>
+                </Seletor>
               </div>
 
               <div>
@@ -545,7 +546,7 @@ export function Relatorios() {
 
               <div>
                 <label className="input-label">Forma de Pagamento</label>
-                <select
+                <Seletor titulo="Forma de pagamento"
                   className="ds-select"
                   value={valoresEdit.formaPagamento}
                   onChange={e => setValoresEdit({...valoresEdit, formaPagamento: e.target.value})}
@@ -554,7 +555,7 @@ export function Relatorios() {
                   <option value="PIX">Pix</option>
                   <option value="CARTAO_DEBITO">Cartão de Débito</option>
                   <option value="CARTAO_CREDITO">Cartão de Crédito</option>
-                </select>
+                </Seletor>
               </div>
 
               {servicosAdicionais.map((srv, index) => (
@@ -568,7 +569,7 @@ export function Relatorios() {
                     }} style={{ background: 'transparent', border: 'none', color: 'var(--error-text)', fontSize: '0.8125rem', cursor: 'pointer' }}>Remover</button>
                   </div>
                   <div style={{ display: 'flex', gap: '8px' }}>
-                    <select
+                    <Seletor titulo="Serviço adicional"
                       className="ds-select"
                       value={srv.servicoId}
                       onChange={e => {
@@ -582,7 +583,7 @@ export function Relatorios() {
                     >
                       <option value="">Selecione...</option>
                       {servicos.map(s => <option key={s.id} value={s.id}>{s.nome}</option>)}
-                    </select>
+                    </Seletor>
                     <input
                       type="number"
                       placeholder="Valor"

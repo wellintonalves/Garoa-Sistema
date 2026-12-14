@@ -1,3 +1,4 @@
+import { Seletor } from './Seletor';
 import React, { InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes, forwardRef, useId } from 'react';
 import { WarningCircle } from '@phosphor-icons/react';
 
@@ -126,7 +127,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
     const selectId = id || generatedId;
 
     const selectElement = (
-      <select
+      <Seletor titulo={label || props['aria-label'] || 'Selecionar'}
         ref={ref}
         id={selectId}
         className={`campo-input ${erro ? 'campo-erro' : ''} ${className}`.trim()}
@@ -134,7 +135,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
         {...props}
       >
         {children}
-      </select>
+      </Seletor>
     );
 
     if (!label && !erro && !hint) {

@@ -250,7 +250,7 @@
   flex-shrink: 0;
 }
 .login-valen .box input,
-.login-valen .box select {
+.login-valen .box .vs-campo {
   display: block;
   width: 100%;
   min-height: 54px;
@@ -262,15 +262,11 @@
   color: var(--texto-placeholder);
   opacity: 1;
 }
-.login-valen .box select {
-  appearance: none;
-  position: relative;
-  z-index: 1;
-  padding-right: 30px;
-}
-.login-valen .box select + svg {
-  margin-left: -35px;
-  margin-right: 10px;
+.login-valen .box button.vs-campo {
+  display: flex;
+  justify-content: space-between;
+  padding-right: 12px;
+  border-radius: 12px;
 }
 .login-valen #pass::placeholder {
   letter-spacing: 0.095em;

@@ -1,8 +1,9 @@
+import { Seletor } from '../../components/ui/Seletor';
 import { prepararSom } from '../cadastro/sons';
 import { memo, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { isAxiosError } from 'axios';
-import { ArrowRight, CaretDown, Eye, EyeSlash, Moon, Sun } from '@phosphor-icons/react';
+import { ArrowRight, Eye, EyeSlash, Moon, Sun } from '@phosphor-icons/react';
 import api from '../../api/client';
 import { useAuth } from '../../hooks/useAuth';
 import { useBarbeiroAuth } from '../../hooks/useBarbeiroAuth';
@@ -268,7 +269,7 @@ function Formulario({
         <div className="field">
           <label htmlFor="shop">Barbearia</label>
           <div className="box">
-            <select
+            <Seletor titulo="Barbearia"
               id="shop"
               autoFocus
               required
@@ -281,8 +282,7 @@ function Formulario({
                   {u.nome} ({u.slug})
                 </option>
               ))}
-            </select>
-            <CaretDown aria-hidden="true" size={18} />
+            </Seletor>
           </div>
         </div>
       )}

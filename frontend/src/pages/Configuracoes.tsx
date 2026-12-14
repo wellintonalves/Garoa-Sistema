@@ -1,3 +1,4 @@
+import { Seletor } from '../components/ui/Seletor';
 import { useState, useEffect } from 'react';
 import { Gear as Settings, FloppyDisk as Save, QrCode, Star, Desktop, Storefront, Clock, SlidersHorizontal, Copy, CreditCard } from '@phosphor-icons/react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
@@ -531,27 +532,27 @@ export function Configuracoes() {
               <div>
                 <label className="block text-sm font-medium mb-1 text-[var(--texto-principal)]">Base de cálculo da comissão</label>
                 <p className="text-[13px] text-[var(--texto-secundario)] mb-2">Sobre qual valor o percentual do barbeiro será calculado?</p>
-                <select 
+                <Seletor titulo="Base da comissão"
                   className="ds-input w-full"
                   value={regrasNegocio.baseCalculoComissao}
                   onChange={e => setRegrasNegocio({...regrasNegocio, baseCalculoComissao: e.target.value})}
                 >
                   <option value="VALOR_LIQUIDO">Valor líquido (após descontos)</option>
                   <option value="VALOR_BRUTO">Valor bruto (preço cheio do serviço)</option>
-                </select>
+                </Seletor>
               </div>
 
               <div>
                 <label className="block text-sm font-medium mb-1 text-[var(--texto-principal)]">Base de acúmulo de pontos</label>
                 <p className="text-[13px] text-[var(--texto-secundario)] mb-2">Se a regra de pontos for "por real gasto", usar qual valor?</p>
-                <select 
+                <Seletor titulo="Base dos pontos"
                   className="ds-input w-full"
                   value={regrasNegocio.baseCalculoPontos}
                   onChange={e => setRegrasNegocio({...regrasNegocio, baseCalculoPontos: e.target.value})}
                 >
                   <option value="VALOR_LIQUIDO">Valor líquido (após descontos)</option>
                   <option value="VALOR_BRUTO">Valor bruto (preço cheio do serviço)</option>
-                </select>
+                </Seletor>
               </div>
             </div>
 

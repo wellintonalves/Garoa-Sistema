@@ -1,3 +1,4 @@
+import { Seletor } from '../../components/ui/Seletor';
 import { SeletorDeslizante } from '../../components/ui/SeletorDeslizante';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { Link, useLocation } from 'react-router-dom';
@@ -167,13 +168,13 @@ function Filtro({ c, fechar }: { c: Consulta; fechar: () => void }) {
           ))}
           <label className="vb-pay">
             Forma de pagamento
-            <select value={pagamento} onChange={(e) => setPagamento(e.target.value)}>
+            <Seletor titulo="Forma de pagamento" value={pagamento} onChange={(e) => setPagamento(e.target.value)}>
               {Object.entries(pagamentos).map(([valor, nome]) => (
                 <option key={valor} value={valor}>
                   {nome}
                 </option>
               ))}
-            </select>
+            </Seletor>
           </label>
           {pagamento !== c.pagamento && (
             <button

@@ -21,7 +21,7 @@
   --sand: var(--fundo-superficie-2);
 }
 .vb-equipe button,
-.vb-equipe select,
+.vb-equipe .vs-campo,
 .vb-equipe input {
   font: inherit;
   color: inherit;
@@ -31,7 +31,7 @@
   min-width: 0;
 }
 .vb-equipe button,
-.vb-equipe select {
+.vb-equipe .vs-campo {
   cursor: pointer;
 }
 .vb-equipe button,
@@ -53,7 +53,7 @@
   opacity: 0.72;
 }
 .vb-equipe button:focus-visible,
-.vb-equipe select:focus-visible,
+.vb-equipe .vs-campo:focus-visible,
 .vb-equipe input:focus-visible {
   outline: 2px solid var(--borda-foco);
   outline-offset: 2px;
@@ -414,7 +414,7 @@ html:has(.vb-equipe dialog[open]) {
   margin: 15px 0;
 }
 .vb-equipe input,
-.vb-equipe select {
+.vb-equipe .vs-campo {
   font-size: 1rem;
   min-height: 50px;
   width: 100%;
@@ -828,7 +828,7 @@ html:has(.vb-equipe dialog[open]) {
   opacity: 0.62;
 }
 .vb-equipe input,
-.vb-equipe select {
+.vb-equipe .vs-campo {
   min-width: 0;
   max-width: 100%;
   display: block;
@@ -953,3 +953,5 @@ html:has(.vb-equipe dialog[open]) {
 .vb-equipe .vb-round {
   min-width: 48px;
 }
+
+.vb-equipe button.vs-campo {display:flex}

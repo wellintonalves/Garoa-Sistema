@@ -47,38 +47,11 @@
 .dash-seletor svg:first-child { color: var(--cor-primaria-texto); }
 .dash-seletor svg:last-child { color: var(--texto-secundario); }
 .dash-seletor span { text-wrap: balance; }
-.dash-opcoes {
-  position: absolute;
-  top: calc(100% + 7px);
-  right: 0;
-  z-index: 45;
-  border-radius: 22px;
-  padding: 7px;
-  background: var(--fundo-painel);
-  width: min(15.4em, calc(100vw - 2 * var(--espaco-5)));
-  max-height: 65dvh;
-  overflow: auto;
-  box-shadow: 0 0 0 1px var(--dash-linha), var(--sombra-3);
-}
-[data-tema="escuro"] .dash-opcoes { background: var(--fundo-superficie-2); }
-.dash-opcoes button {
-  width: 100%;
-  text-align: left;
-  justify-content: flex-start;
-  gap: 12px;
-  border-radius: 15px;
-  font-weight: 400;
-  color: var(--texto-principal);
-}
-.dash-opcoes button svg { visibility: hidden; }
-.dash-opcoes button:last-child { margin-top: 6px; }
-.dash-opcoes button:hover { background: var(--dash-superficie); }
-.dash-opcoes [aria-checked="true"], .dash .dash-seletor[aria-expanded="true"] {
+.dash .dash-seletor[aria-expanded="true"] {
   font-weight: 600;
   background: var(--cor-primaria-suave);
   color: var(--cor-primaria-texto);
 }
-.dash-opcoes [aria-checked="true"] svg { visibility: visible; }
 
 html:has(.dash-dialog[open]) { overflow: hidden; }
 .dash-dialog {

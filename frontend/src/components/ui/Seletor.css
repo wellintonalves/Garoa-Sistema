@@ -1,0 +1,243 @@
+select.vs-nativo {
+  position: absolute !important;
+  clip-path: inset(50%);
+  width: 1px !important;
+  height: 1px !important;
+  min-height: 0 !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: none !important;
+  pointer-events: none;
+}
+button.vs-campo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5em;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 48px;
+  cursor: pointer;
+  text-align: left;
+  padding-block: 9px;
+  line-height: 1.35;
+}
+.vs-campo > span,
+.vs-painel button span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.vs-campo > svg:last-child {
+  color: var(--texto-secundario);
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.vs-campo[aria-expanded='true'],
+button.vs-campo:focus-visible {
+  outline: 2px solid var(--cor-primaria);
+  outline-offset: 1px;
+}
+.vs-campo:disabled,
+.vs-painel button:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+html:has(dialog.vs-painel[open]) {
+  overflow: hidden;
+}
+dialog.vs-painel {
+  --vs-base: var(--fundo-painel);
+  --vs-destaque: var(--cor-primaria-texto);
+  --vs-sutil: color-mix(in srgb, var(--fundo-superficie) 58%, var(--vs-base));
+  position: fixed;
+  inset: auto;
+  margin: 0;
+  background: var(--vs-base);
+  color: var(--texto-principal);
+  font: 400 1.0625rem/1.36 var(--fonte-interface);
+  border: none;
+  border-radius: 22px;
+  box-shadow:
+    var(--sombra-3),
+    0 0 0 1px var(--borda-sutil);
+  max-width: none;
+  padding: 8px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  animation: vs-abrir 0.2s cubic-bezier(0.2, 0.78, 0.22, 1);
+}
+[data-tema='escuro'] dialog.vs-painel {
+  --vs-base: var(--fundo-superficie);
+  --vs-destaque: color-mix(in srgb, var(--cor-primaria-texto) 76%, var(--texto-principal));
+  --vs-sutil: color-mix(in srgb, var(--texto-principal) 6%, var(--vs-base));
+}
+dialog.vs-painel::backdrop {
+  background: transparent;
+}
+.vs-painel button,
+.vs-ano,
+.vs-topo,
+.vs-busca {
+  display: flex;
+  align-items: center;
+}
+.vs-painel button {
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+  justify-content: center;
+  border: none;
+  min-height: 48px;
+  min-width: 48px;
+  background: none;
+  color: inherit;
+  border-radius: 14px;
+  transition:
+    background 0.16s,
+    transform 0.16s;
+}
+.vs-painel button:active {
+  transform: scale(0.975);
+}
+.vs-painel button:focus-visible,
+.vs-busca:focus-within {
+  outline: 2px solid var(--vs-destaque);
+  outline-offset: 1px;
+}
+.vs-painel svg,
+.vs-campo svg {
+  flex-shrink: 0;
+}
+.vs-painel svg {
+  font-size: 1.23rem;
+}
+.vs-painel .vs-topo {
+  display: none;
+  justify-content: space-between;
+  padding: 3px 0 7px 12px;
+  overflow-wrap: anywhere;
+}
+.vs-ano {
+  justify-content: space-between;
+  padding: 2px 6px 6px;
+}
+.vs-painel strong {
+  font-size: 1.2rem;
+  font-weight: 600;
+  letter-spacing: -0.027em;
+}
+.vs-ano strong {
+  font-family: 'JetBrains Mono', monospace;
+}
+.vs-meses {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(max(3.5rem, 30%), 1fr));
+  gap: 5px;
+}
+.vs-meses button {
+  font-weight: 500;
+  gap: 5px;
+  min-height: 52px;
+}
+.vs-lista button {
+  justify-content: flex-start;
+  text-align: left;
+  gap: 12px;
+  padding: 10px 14px;
+  min-height: 50px;
+  width: 100%;
+}
+.vs-lista button img {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  object-fit: cover;
+  border-radius: 50%;
+}
+.vs-lista button i,
+.vs-campo i {
+  width: 12px;
+  height: 12px;
+  flex: none;
+  border-radius: 50%;
+}
+.vs-lista button svg {
+  margin-left: auto;
+}
+.vs-painel button[aria-checked='true'] {
+  background: color-mix(in srgb, var(--cor-primaria-suave) 72%, var(--vs-base));
+  color: var(--vs-destaque);
+  font-weight: 600;
+}
+.vs-busca {
+  margin: 4px 4px 9px;
+  padding: 0 12px;
+  gap: 10px;
+  background: var(--vs-sutil);
+  border-radius: 14px;
+  color: var(--texto-secundario);
+}
+.vs-busca input {
+  font: inherit;
+  color: var(--texto-principal);
+  min-width: 0;
+  width: 100%;
+  min-height: 48px;
+  border: 0;
+  outline: none;
+  background: transparent;
+}
+.vs-painel p {
+  padding: 17px;
+  color: var(--texto-secundario);
+}
+@media (hover: hover) {
+  .vs-painel button:enabled:not([aria-checked='true']):hover {
+    background: color-mix(in srgb, var(--texto-principal) 6%, transparent);
+  }
+}
+@keyframes vs-abrir {
+  from {
+    opacity: 0;
+    transform: translateY(-7px) scale(0.965);
+  }
+}
+@keyframes vs-subir {
+  from {
+    transform: translateY(100%);
+  }
+}
+@media (max-width: 680px) {
+  dialog.vs-painel {
+    width: 100%;
+    max-height: 88dvh;
+    inset: auto 0 0;
+    border-radius: 26px 26px 0 0;
+    padding: 8px 12px calc(16px + env(safe-area-inset-bottom));
+    animation: vs-subir 0.26s cubic-bezier(0.2, 0.78, 0.22, 1);
+  }
+  dialog.vs-painel::backdrop {
+    background: color-mix(in srgb, var(--texto-principal) 28%, transparent);
+  }
+  [data-tema='escuro'] dialog.vs-painel::backdrop {
+    background: color-mix(in srgb, var(--fundo-painel) 60%, transparent);
+  }
+  .vs-painel .vs-topo {
+    display: flex;
+  }
+  .vs-lista button {
+    min-height: 54px;
+  }
+  .vs-meses button {
+    background: var(--vs-sutil);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.vs-painel,
+  .vs-painel button {
+    animation: none;
+    transition: none;
+  }
+}

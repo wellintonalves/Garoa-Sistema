@@ -1,3 +1,4 @@
+import { Seletor } from '../../components/ui/Seletor';
 export const barbeariaVazia = { nome: '', cidade: '', uf: '', rua: '', numero: '', bairro: '' };
 type Loja = typeof barbeariaVazia;
 type Campo = keyof Loja;
@@ -62,7 +63,7 @@ export function CamposBarbearia({ etapa, loja, invalido, alterar }: Props) {
           {texto('cidade', 'Cidade', 'Ex. Santarém', 80, 'address-level2')}
           <label>
             Estado
-            <select
+            <Seletor titulo="Estado"
               {...props('uf')}
               autoComplete="address-level1"
               onChange={(e) => alterar('uf', e.target.value)}
@@ -73,7 +74,7 @@ export function CamposBarbearia({ etapa, loja, invalido, alterar }: Props) {
                   {uf}
                 </option>
               ))}
-            </select>
+            </Seletor>
           </label>
         </div>
       )}

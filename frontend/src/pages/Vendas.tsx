@@ -1,3 +1,4 @@
+import { Seletor } from '../components/ui/Seletor';
 import { SeletorDeslizante } from '../components/ui/SeletorDeslizante';
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
@@ -869,7 +870,7 @@ export function Vendas() {
               </strong>
             </div>
             <label htmlFor="pagamento-produtos">Forma de pagamento</label>
-            <select
+            <Seletor titulo="Forma de pagamento"
               id="pagamento-produtos"
               className="ds-select"
               value={pagamento}
@@ -883,7 +884,7 @@ export function Vendas() {
                   {l}
                 </option>
               ))}
-            </select>
+            </Seletor>
             {incerta && (
               <div role="alert" className="estoque-erro">
                 Confira o histórico antes de iniciar outra venda.{" "}

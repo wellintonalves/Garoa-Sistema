@@ -1,7 +1,8 @@
+import { Seletor } from '../components/ui/Seletor';
 // force redeploy
 // Página de Agenda — calendário semanal com estética industrial
-import { useEffect, useState, useCallback, useRef } from 'react';
-import { CaretLeft, CaretRight, Plus, CaretDown } from '@phosphor-icons/react';
+import { useEffect, useState, useCallback } from 'react';
+import { CaretLeft, CaretRight, Plus } from '@phosphor-icons/react';
 import { Modal } from '../components/Modal';
 import { ModalAlert } from '../components/ModalAlert';
 import { ModalConcluirServico } from '../components/ModalConcluirServico';
@@ -143,8 +144,6 @@ export function Agenda() {
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [servicos, setServicos] = useState<Servico[]>([]);
   const [filtroBarbeiro, setFiltroBarbeiro] = useState('todos');
-  const [dropdownAberto, setDropdownAberto] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const [modalRemarcarAberto, setModalRemarcarAberto] = useState(false);
   const [formRemarcar, setFormRemarcar] = useState({ id: '', barbeiroId: '', servicoId: '', dataHora: '' });
@@ -159,20 +158,6 @@ export function Agenda() {
         .catch(err => console.error('Erro prefetch fidelidade:', err));
     }
   }, [agendamentoSelecionado]);
-
-  useEffect(() => {
-    function handleClickOutside(event: MouseEvent | TouchEvent) {
-      if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
-        setDropdownAberto(false);
-      }
-    }
-    document.addEventListener('mousedown', handleClickOutside);
-    document.addEventListener('touchstart', handleClickOutside);
-    return () => {
-      document.removeEventListener('mousedown', handleClickOutside);
-      document.removeEventListener('touchstart', handleClickOutside);
-    };
-  }, []);
 
   // Form
   const [form, setForm] = useState({ clienteId: '', barbeiroId: '', servicoId: '', dataHora: '', observacoes: '' });
@@ -542,120 +527,14 @@ export function Agenda() {
         </div>
       </div>
 
-      {/* Filtros de Barbeiro (Dropdown) */}
       {(!isMobile || modoMobile === 'lista') && (
-        <div className="relative" style={{ width: '100%', maxWidth: isMobile ? 'none' : '300px' }} ref={dropdownRef}>
-          <button
-          onClick={() => setDropdownAberto(prev => !prev)}
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            background: 'var(--bg-surface)',
-            color: 'var(--text-primary)',
-            border: '1px solid var(--border)',
-            padding: '8px 16px',
-            borderRadius: '4px',
-            cursor: 'pointer',
-            fontFamily: 'var(--fonte-interface)',
-            fontSize: '14px',
-            fontWeight: 500,
-            minHeight: isMobile ? '44px' : '40px',
-            width: '100%',
-          }}
-        >
-          <div className="flex items-center gap-2">
-            {filtroBarbeiro === 'todos' ? (
-              <>
-                <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: 'var(--amber)' }} />
-                Todos os barbeiros
-              </>
-            ) : (
-              <>
-                <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: getBarbeiroColor(filtroBarbeiro, barbeiros) }} />
-                {barbeiros.find((b) => b.id === filtroBarbeiro)?.usuario.nome || 'Desconhecido'}
-              </>
-            )}
-          </div>
-          <CaretDown size={16} style={{ color: 'var(--texto-secundario)' }} />
-        </button>
-
-        {dropdownAberto && (
-          <div
-            style={{
-              position: 'absolute',
-              top: '100%',
-              left: 0,
-              width: '100%',
-              marginTop: '4px',
-              background: 'var(--bg-surface)',
-              border: '1px solid var(--border)',
-              borderRadius: '4px',
-              zIndex: Z_INDEX.MENU_SUSPENSO,
-              display: 'flex',
-              flexDirection: 'column',
-              boxShadow: '0 4px 12px rgba(0,0,0,0.5)',
-              maxHeight: '300px',
-              overflowY: 'auto'
-            }}
-          >
-            <button
-              key="todos"
-              onClick={() => { setFiltroBarbeiro('todos'); setDropdownAberto(false); }}
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: '8px',
-                padding: '10px 16px',
-                background: filtroBarbeiro === 'todos' ? 'rgba(var(--cor-primaria-rgb), 0.1)' : 'transparent',
-                color: 'var(--text-primary)',
-                border: 'none',
-                borderBottom: '1px solid var(--border)',
-                cursor: 'pointer',
-                fontFamily: 'var(--fonte-interface)',
-                fontSize: '14px',
-                textAlign: 'left',
-                minHeight: '44px',
-                width: '100%',
-              }}
-              className="hover:bg-[var(--superficie-2)] border-[var(--borda)] transition-colors"
-            >
-              <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: 'var(--amber)' }} />
-              <span style={{ flex: 1 }}>Todos os barbeiros</span>
-              {filtroBarbeiro === 'todos' && <span style={{ fontSize: '12px', color: 'var(--cor-primaria)' }}>✓</span>}
-            </button>
-
-            {barbeirosValidos.map((b) => {
-              const cor = getBarbeiroColor(b.id, barbeiros);
-              const isSelected = filtroBarbeiro === b.id;
-              return (
-                <button
-                  key={b.id}
-                  onClick={() => { setFiltroBarbeiro(b.id); setDropdownAberto(false); }}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '8px',
-                    padding: '10px 16px',
-                    background: isSelected ? 'rgba(var(--cor-primaria-rgb), 0.1)' : 'transparent',
-                    color: 'var(--text-primary)',
-                    border: 'none',
-                    cursor: 'pointer',
-                    fontFamily: 'var(--fonte-interface)',
-                    fontSize: '14px',
-                    textAlign: 'left',
-                    minHeight: '44px',
-                  }}
-                  className="hover:bg-[var(--superficie-2)] border-[var(--borda)] transition-colors"
-                >
-                  <div style={{ width: '12px', height: '12px', borderRadius: '50%', background: cor }} />
-                  {b.usuario.nome}
-                </button>
-              );
-            })}
-          </div>
-        )}
-      </div>
+        <Seletor titulo="Barbeiro" className="ds-select" style={{ maxWidth: isMobile ? '100%' : 300 }}
+          value={filtroBarbeiro} onChange={e => setFiltroBarbeiro(e.target.value)}>
+          <option value="todos" data-cor="var(--amber)">Todos os barbeiros</option>
+          {barbeirosValidos.map(b => (
+            <option key={b.id} value={b.id} data-cor={getBarbeiroColor(b.id, barbeiros)}>{b.usuario.nome}</option>
+          ))}
+        </Seletor>
       )}
 
       {/* Calendário semanal/diário */}
@@ -865,24 +744,24 @@ export function Agenda() {
           )}
           <div>
             <label className="input-label">Cliente</label>
-            <select value={form.clienteId} onChange={(e) => { setForm({ ...form, clienteId: e.target.value }); setErroSalvar(null); }} className="ds-select">
+            <Seletor titulo="Cliente" value={form.clienteId} onChange={(e) => { setForm({ ...form, clienteId: e.target.value }); setErroSalvar(null); }} className="ds-select">
               <option value="">Selecione...</option>
               {clientes.map((c) => <option key={c.id} value={c.id}>{c.usuario.nome}</option>)}
-            </select>
+            </Seletor>
           </div>
           <div>
             <label className="input-label">Barbeiro</label>
-            <select value={form.barbeiroId} onChange={(e) => { setForm({ ...form, barbeiroId: e.target.value }); setErroSalvar(null); }} className="ds-select">
+            <Seletor titulo="Barbeiro" value={form.barbeiroId} onChange={(e) => { setForm({ ...form, barbeiroId: e.target.value }); setErroSalvar(null); }} className="ds-select">
               <option value="">Selecione...</option>
               {barbeiros.filter(b => b.ativo !== false).map((b) => <option key={b.id} value={b.id}>{b.usuario.nome}</option>)}
-            </select>
+            </Seletor>
           </div>
           <div>
             <label className="input-label">Serviço</label>
-            <select value={form.servicoId} onChange={(e) => { setForm({ ...form, servicoId: e.target.value }); setErroSalvar(null); }} className="ds-select">
+            <Seletor titulo="Serviço" value={form.servicoId} onChange={(e) => { setForm({ ...form, servicoId: e.target.value }); setErroSalvar(null); }} className="ds-select">
               <option value="">Selecione...</option>
               {servicos.map((s) => <option key={s.id} value={s.id}>{s.nome} — R$ {Number(s.preco).toFixed(2)}</option>)}
-            </select>
+            </Seletor>
           </div>
           <div>
             <label className="input-label">Data e Horário</label>
@@ -913,17 +792,17 @@ export function Agenda() {
           )}
           <div>
             <label className="input-label">Barbeiro</label>
-            <select value={formRemarcar.barbeiroId} onChange={(e) => { setFormRemarcar({ ...formRemarcar, barbeiroId: e.target.value }); setErroSalvar(null); }} className="ds-select">
+            <Seletor titulo="Barbeiro" value={formRemarcar.barbeiroId} onChange={(e) => { setFormRemarcar({ ...formRemarcar, barbeiroId: e.target.value }); setErroSalvar(null); }} className="ds-select">
               <option value="">Selecione...</option>
               {barbeiros.filter(b => b.ativo !== false).map((b) => <option key={b.id} value={b.id}>{b.usuario.nome}</option>)}
-            </select>
+            </Seletor>
           </div>
           <div>
             <label className="input-label">Serviço</label>
-            <select value={formRemarcar.servicoId} onChange={(e) => { setFormRemarcar({ ...formRemarcar, servicoId: e.target.value }); setErroSalvar(null); }} className="ds-select">
+            <Seletor titulo="Serviço" value={formRemarcar.servicoId} onChange={(e) => { setFormRemarcar({ ...formRemarcar, servicoId: e.target.value }); setErroSalvar(null); }} className="ds-select">
               <option value="">Selecione...</option>
               {servicos.map((s) => <option key={s.id} value={s.id}>{s.nome} — R$ {Number(s.preco).toFixed(2)}</option>)}
-            </select>
+            </Seletor>
           </div>
           <div>
             <label className="input-label">Data e Horário</label>
@@ -975,10 +854,10 @@ export function Agenda() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
           <div>
             <label className="input-label">Barbeiro</label>
-            <select value={formBloqueio.barbeiroId} onChange={(e) => setFormBloqueio({ ...formBloqueio, barbeiroId: e.target.value })} className="ds-select">
+            <Seletor titulo="Barbeiro" value={formBloqueio.barbeiroId} onChange={(e) => setFormBloqueio({ ...formBloqueio, barbeiroId: e.target.value })} className="ds-select">
               <option value="">Selecione...</option>
               {barbeiros.filter(b => b.ativo !== false).map((b) => <option key={b.id} value={b.id}>{b.usuario.nome}</option>)}
-            </select>
+            </Seletor>
           </div>
           <div>
             <label className="input-label">Data</label>

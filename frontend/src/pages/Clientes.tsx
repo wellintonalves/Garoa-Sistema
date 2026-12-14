@@ -1,3 +1,4 @@
+import { Seletor } from '../components/ui/Seletor';
 import { SeletorDeslizante } from '../components/ui/SeletorDeslizante';
 // Página de Clientes — estética industrial com dados ricos
 import { useEffect, useState, useCallback, useRef } from 'react';
@@ -280,7 +281,7 @@ export function Clientes() {
                 style={{ paddingLeft: '36px' }}
               />
             </div>
-            <select
+            <Seletor titulo="Nível de fidelidade"
               value={filtroNivel}
               onChange={e => setFiltroNivel(e.target.value)}
               className="ds-select"
@@ -291,8 +292,8 @@ export function Clientes() {
               <option value="Prata">Prata</option>
               <option value="Ouro">Ouro</option>
               <option value="Diamante">Diamante</option>
-            </select>
-            <select
+            </Seletor>
+            <Seletor titulo="Ordenar clientes"
               value={ordenar}
               onChange={e => setOrdenar(e.target.value)}
               className="ds-select"
@@ -302,7 +303,7 @@ export function Clientes() {
               <option value="visitas">Mais visitas</option>
               <option value="gasto">Maior gasto</option>
               <option value="pontos">Mais pontos</option>
-            </select>
+            </Seletor>
             <button onClick={handleBusca} className="btn-secondary">
               Buscar
             </button>

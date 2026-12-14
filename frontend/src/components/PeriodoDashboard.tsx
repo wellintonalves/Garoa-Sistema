@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Calendar, CaretUpDown, Check } from '@phosphor-icons/react';
+import { PainelSeletor } from './ui/Seletor';
+import { useRef, useState, type FormEvent } from 'react';
+import { Calendar, CaretUpDown } from '@phosphor-icons/react';
 import { atalhos, nomePeriodo, periodoDashboard, type Atalho, type FiltroDashboard } from '../utils/periodoDashboard';
 import { validarPeriodoRelatorio } from '../utils/periodoRelatorio';
 
@@ -13,33 +14,12 @@ interface Props {
 export function PeriodoDashboard({ filtro, aplicar }: Props) {
   const [aberto, setAberto] = useState(false);
   const [erro, setErro] = useState<string | null>(null);
-  const grupo = useRef<HTMLDivElement>(null);
+
   const botao = useRef<HTMLButtonElement>(null);
   const janela = useRef<HTMLDialogElement>(null);
   const toqueExterno = useRef(false);
 
-  useEffect(() => {
-    if (!aberto) return;
-    const alvo = grupo.current;
-    alvo?.querySelector<HTMLButtonElement>('[aria-checked="true"]')?.focus({ preventScroll: true });
-    function fora(event: Event) {
-      if (!alvo?.contains(event.target as Node)) setAberto(false);
-    }
-    document.addEventListener('pointerdown', fora);
-    document.addEventListener('focusin', fora);
-    return () => {
-      document.removeEventListener('pointerdown', fora);
-      document.removeEventListener('focusin', fora);
-    };
-  }, [aberto]);
-
-  function fechar() {
-    setAberto(false);
-    botao.current?.focus({ preventScroll: true });
-  }
-
   function escolher(opcao: FiltroDashboard['periodo']) {
-    fechar();
     if (opcao !== 'custom') {
       aplicar(periodoDashboard(opcao));
       return;
@@ -65,32 +45,18 @@ export function PeriodoDashboard({ filtro, aplicar }: Props) {
 
   const nome = nomePeriodo(filtro);
   return (
-    <div ref={grupo} className="dash-periodo">
+    <div className="dash-periodo">
       <button type="button" className="dash-seletor" ref={botao}
-        aria-label={`Período, ${nome}`} aria-haspopup="menu" aria-expanded={aberto}
+        aria-label={`Período, ${nome}`} aria-haspopup="dialog" aria-expanded={aberto}
         onClick={() => setAberto(!aberto)}>
         {filtro.periodo !== 'custom' && <Calendar size="1.15em" aria-hidden />}
         <span>{nome}</span>
         <CaretUpDown size="1em" aria-hidden />
       </button>
-      {aberto && (
-        <div className="dash-opcoes" role="menu" aria-label="Período"
-          onKeyDown={event => {
-            if (event.key === 'Escape') { fechar(); return; }
-            if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return;
-            event.preventDefault();
-            const itens = Array.from(event.currentTarget.querySelectorAll('button'));
-            const indice = itens.indexOf(document.activeElement as HTMLButtonElement);
-            itens[(indice + (event.key === 'ArrowDown' ? 1 : -1) + itens.length) % itens.length].focus();
-          }}>
-          {opcoes.map(opcao => (
-            <button key={opcao} type="button" role="menuitemradio"
-              aria-checked={opcao === filtro.periodo} onClick={() => escolher(opcao)}>
-              <Check size="1.1em" weight="bold" aria-hidden />
-              {opcao === 'custom' ? 'Personalizar…' : atalhos[opcao]}
-            </button>
-          ))}
-        </div>
+      {aberto && botao.current && (
+        <PainelSeletor titulo="Período" alvo={botao.current} valor={filtro.periodo} busca={false}
+          opcoes={opcoes.map(valor => ({valor, nome: valor === 'custom' ? 'Personalizar…' : atalhos[valor]}))}
+          fechar={() => setAberto(false)} escolher={valor => escolher(valor as FiltroDashboard['periodo'])} />
       )}
       <dialog ref={janela} aria-labelledby="dash-personalizar" className="dash-dialog"
         onPointerDown={e => { toqueExterno.current = e.target === e.currentTarget && e.button === 0; }}

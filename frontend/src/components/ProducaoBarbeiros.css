@@ -17,10 +17,9 @@
 .producao-filtros { display: flex; flex-wrap: wrap; align-items: end; gap: 16px; margin: 24px 0 12px; }
 .producao-filtros label { display: grid; gap: 6px; font-size: .8125rem; color: var(--texto-secundario); min-width: 0; }
 .producao-filtros input, .producao-filtros select { min-height: 48px; width: 100%; min-width: 0; }
-.producao-filtros select { background: var(--bg-surface); color: var(--text-primary); color-scheme: inherit; }
 .producao-filtros > label { flex: 1 1 140px; max-width: 220px; }
 .producao-navegacao { display: flex; align-items: end; gap: 6px; min-width: 0; max-width: 100%; }
-.producao-navegacao button, .producao-fechar { display: grid; place-items: center; flex: 0 0 48px; width: 48px; background: transparent; border-radius: 8px; }
+.producao-navegacao button:not(.vs-campo), .producao-fechar { display: grid; place-items: center; flex: 0 0 48px; width: 48px; background: transparent; border-radius: 8px; }
 .producao-nota { margin-bottom: 20px; max-width: 72ch; }
 .producao-cards { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,240px),1fr)); gap: 12px; }
 .producao .producao-card { display: flex; flex-direction: column; gap: 16px; min-width: 0; background: var(--bg-surface2); border-radius: 12px; padding: 20px; text-align: left; box-shadow: inset 0 0 0 1px var(--border); transition: background .15s; }
@@ -111,3 +110,16 @@
   .producao-periodos { width: 100%; gap: 0; }
   .producao-periodos button { flex: 1; padding: 0 8px; font-size: .875rem; }
 }
+.producao h1 .producao-nome {display:inline-flex; vertical-align:middle; color:var(--cor-primaria-texto); gap:.25em; padding:0; margin:0; line-height:1.15; background:none}
+.producao-nome>svg:last-child {color:inherit}
+.producao-mensal,.producao-filtros>label:has(.vs-campo) {flex:1 1 18rem; display:grid; min-width:0; max-width:none; gap:6px; color:var(--texto-secundario);font-size:.94rem}
+.producao-mensal .producao-navegacao,.producao-filtros button.ds-select {background:var(--fundo-painel); border-radius:18px; align-items:center; min-height:56px; gap:4px; padding:4px; width:100%; color:var(--texto-principal)}
+.producao-filtros button.vs-campo {font-size:1.0625rem; font-weight:500; gap:8px; padding:9px 14px}
+.producao-filtros .vs-campo svg:first-child {color:var(--cor-primaria)}
+.producao-filtros button.vs-mes {flex:1; justify-content:center; padding:6px 0; background:transparent; text-align:center}
+.producao-filtros .vs-mes>svg:last-child {margin:0}
+.producao-mensal .producao-navegacao:has([aria-expanded=true]){outline:2px solid var(--cor-primaria)}
+.producao-mensal button[aria-expanded=true]{outline:none}
+.producao-mensal {container-type:inline-size}
+@container (max-width:20rem){.producao-mensal button.vs-mes svg:first-child {display:none}}
+@container (max-width:16rem){.producao-mensal .producao-navegacao {display:grid;grid-template-columns:1fr 1fr;justify-items:center}.producao-mensal button.vs-mes{grid-row:1;grid-column:1/-1}}

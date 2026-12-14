@@ -1,3 +1,4 @@
+import { Seletor } from '../../components/ui/Seletor';
 import { SeletorDeslizante } from '../../components/ui/SeletorDeslizante';
 // Página de gestão do programa de fidelidade
 import { useState, useEffect, useCallback } from 'react';
@@ -570,20 +571,20 @@ function TabRecompensas({ showToast }: { showToast: (m: string, t?: 'ok' | 'erro
                 onChange={e => setForm({ ...form, nome: e.target.value })} placeholder="Ex: Corte Grátis" />
             </FieldGroup>
             <FieldGroup label="Tipo de recompensa">
-              <select style={inputStyle} value={form.tipo}
+              <Seletor titulo="Tipo de recompensa" style={inputStyle} value={form.tipo}
                 onChange={e => setForm({ ...form, tipo: e.target.value, servicoId: '', valorDesconto: '' })}>
                 <option value="SERVICO_GRATIS">Serviço Grátis</option>
                 <option value="DESCONTO_PERCENTUAL">Desconto (%)</option>
                 <option value="DESCONTO_REAIS">Desconto (R$)</option>
-              </select>
+              </Seletor>
             </FieldGroup>
             {form.tipo === 'SERVICO_GRATIS' && (
               <FieldGroup label="Serviço">
-                <select required style={inputStyle} value={form.servicoId || ''}
+                <Seletor titulo="Serviço" required style={inputStyle} value={form.servicoId || ''}
                   onChange={e => setForm({ ...form, servicoId: e.target.value })}>
                   <option value="" disabled>Selecione o serviço</option>
                   {servicos.map(s => <option key={s.id} value={s.id}>{s.nome}</option>)}
-                </select>
+                </Seletor>
               </FieldGroup>
             )}
             {(form.tipo === 'DESCONTO_PERCENTUAL' || form.tipo === 'DESCONTO_REAIS') && (

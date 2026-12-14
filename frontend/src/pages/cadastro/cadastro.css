@@ -30,7 +30,7 @@
   }
   button,
   input,
-  select,
+  .vs-campo,
   summary,
   a {
     font: inherit;
@@ -271,7 +271,7 @@
   .campo {
     position: relative;
   }
-  select,
+  .vs-campo,
   input:not([type='checkbox']) {
     width: 100%;
     min-height: 58px;
@@ -298,14 +298,14 @@
     font-size: 0.9em;
     font-weight: 550;
   }
-  .campos-loja :is(input, select) {
+  .campos-loja :is(input, .vs-campo) {
     display: block;
     margin-top: 7px;
     color: var(--ink);
     font-size: 1.12em;
     font-weight: 400;
   }
-  .campos-loja select,
+  .campos-loja .vs-campo,
   .campos-loja input[name='numero'] {
     padding-inline: 10px;
   }
@@ -562,7 +562,7 @@
       margin-bottom: 8px;
     }
     .go,
-    select,
+    .vs-campo,
     input:not([type='checkbox']) {
       min-height: 52px;
     }
@@ -622,3 +622,5 @@
     transform: rotate(8deg);
   }
 }
+
+.campos-loja button.vs-campo {display:flex}

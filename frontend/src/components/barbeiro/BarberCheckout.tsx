@@ -1,3 +1,4 @@
+import { Seletor } from '../ui/Seletor';
 import { SeletorDeslizante } from '../ui/SeletorDeslizante';
 import { useEffect, useRef, useState } from "react";
 import barbeiroApi from "../../api/barbeiroApi";
@@ -159,7 +160,7 @@ export function BarberCheckout({
           </SeletorDeslizante>
           <label className="bb-field">
             Desconto
-            <select
+            <Seletor titulo="Desconto"
               aria-label="Desconto"
               className="bb-input"
               value={discount}
@@ -179,7 +180,7 @@ export function BarberCheckout({
               >
                 Pontos de fidelidade
               </option>
-            </select>
+            </Seletor>
           </label>
           {manual && (
             <label className="bb-field">

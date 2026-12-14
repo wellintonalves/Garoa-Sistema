@@ -1,3 +1,4 @@
+import { Seletor } from '../components/ui/Seletor';
 // Página Financeiro — industrial
 import { useEffect, useState } from 'react';
 import { Plus, TrendUp as TrendingUp, TrendDown as TrendingDown, PencilSimple, Trash, Spinner, CurrencyDollar } from '@phosphor-icons/react';
@@ -335,12 +336,12 @@ export function Financeiro() {
           <h3 style={{ fontFamily: 'var(--fonte-interface)', fontSize: '14px', fontWeight: 700, color: 'var(--text-primary)' }}>
             Lançamentos de Hoje
           </h3>
-          <select value={filtroCategoria} onChange={e => setFiltroCategoria(e.target.value)} className="ds-select" style={{ width: 'auto', padding: '4px 8px', fontSize: '11px', minHeight: 'auto' }}>
+          <Seletor titulo="Categoria" value={filtroCategoria} onChange={e => setFiltroCategoria(e.target.value)} className="ds-select" style={{ width: 'auto', padding: '4px 8px', fontSize: '0.875rem', minHeight: '48px' }}>
             <option value="TODAS">Todos</option>
             <option value="SERVICOS">Apenas Serviços</option>
             <option value="PRODUTOS">Apenas Produtos</option>
             <option value="SAIDAS">Apenas Saídas</option>
-          </select>
+          </Seletor>
         </div>
         <div style={{ display: 'flex', flexDirection: 'column' }}>
           {lancamentosFiltrados.map((l, i) => (
@@ -482,10 +483,10 @@ export function Financeiro() {
               </div>
               <div>
                 <label className="input-label">Barbeiro (Opcional)</label>
-                <select value={form.barbeiroId} onChange={e => setForm({...form, barbeiroId: e.target.value})} className="ds-select">
+                <Seletor titulo="Barbeiro" value={form.barbeiroId} onChange={e => setForm({...form, barbeiroId: e.target.value})} className="ds-select">
                   <option value="">Selecione um barbeiro...</option>
                   {barbeiros.map(b => <option key={b.id} value={b.id}>{b.usuario.nome}</option>)}
-                </select>
+                </Seletor>
               </div>
             </>
           )}
@@ -606,9 +607,9 @@ export function Financeiro() {
 
           <div>
             <label className="input-label">Forma de Pagamento</label>
-            <select value={form.formaPagamento} onChange={e => setForm({...form, formaPagamento: e.target.value})} className="ds-select">
+            <Seletor titulo="Forma de pagamento" value={form.formaPagamento} onChange={e => setForm({...form, formaPagamento: e.target.value})} className="ds-select">
               {formasPagamento.map(f => <option key={f} value={f}>{labelsForma[f]}</option>)}
-            </select>
+            </Seletor>
           </div>
 
           <div>

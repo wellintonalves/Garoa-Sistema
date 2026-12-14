@@ -1,3 +1,4 @@
+import { Seletor } from '../../components/ui/Seletor';
 import { Fragment, useCallback, useRef, useState } from "react";
 import { CaretLeft, CaretRight, Prohibit } from "@phosphor-icons/react";
 import { useBarbeiroAuth } from "../../hooks/useBarbeiroAuth";
@@ -210,7 +211,7 @@ export function BarbeiroAgenda() {
         </label>
         <label className="bb-field bb-filter">
           Exibir
-          <select
+          <Seletor titulo="Exibir"
             aria-label="Exibir"
             className="bb-input"
             value={filter}
@@ -221,7 +222,7 @@ export function BarbeiroAgenda() {
             <option value="AGUARDANDO">Aguardando</option>
             <option value="CONCLUIDO">Concluídos</option>
             <option value="BLOQUEIO">Bloqueios</option>
-          </select>
+          </Seletor>
         </label>
       </div>
       <div className="bb-section-heading">
