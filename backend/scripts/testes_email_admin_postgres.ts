@@ -47,9 +47,13 @@ async function main() {
     try {
       await once(server, 'listening');
       const port = (server.address() as AddressInfo).port;
+      const barbearia = {
+        nome: `Estúdio ${nome}`, cidade: 'Santarém', uf: 'PA',
+        rua: 'Av. das Palmeiras', numero: '125', bairro: 'Centro',
+      };
       const response = await fetch(`http://127.0.0.1:${port}/auth/register`, {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ ...dados, email: ` ${email.toUpperCase()} ` }),
+        body: JSON.stringify({ ...dados, barbearia, email: ` ${email.toUpperCase()} ` }),
       });
       assert.equal(response.status, 409);
       assert.match((await response.json() as { erro: string }).erro, /já está cadastrado/);
@@ -61,13 +65,14 @@ async function main() {
       let verificacoes = 0;
       EmailService.enviarCodigoVerificacao = async (_email,_nome,otp) => { verificacoes++; codigo = otp; };
       try {
-        const novo = { ...dados, email: `novo-${email}` };
+        const novo = { ...dados, barbearia, email: `novo-${email}` };
         const cadastro = await fetch(`http://127.0.0.1:${port}/auth/register`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(novo),
         });
         assert.equal(cadastro.status, 202);
         const { cadastroId } = await cadastro.json() as {cadastroId:string};
         assert.equal(await db.usuario.count({ where: {email:novo.email} }),0);
+        assert.equal(await db.barbearia.count({ where: { nome: barbearia.nome } }), 0);
         const confirmar = await fetch(`http://127.0.0.1:${port}/verificacao/confirmar`, {
           method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({usuarioId:cadastroId, codigo}),
         });
@@ -79,6 +84,9 @@ async function main() {
         assert.equal(entrada.status, 200);
         const autenticado = await entrada.json() as { token: string; usuario: { email: string; barbeariaId: string } };
         assert.ok(autenticado.token);
+        const unidade = await db.barbearia.findUniqueOrThrow({ where: { id: autenticado.usuario.barbeariaId } });
+        assert.equal(unidade.nome, barbearia.nome);
+        assert.equal(unidade.endereco, 'Av. das Palmeiras, 125 - Centro, Santarém - PA');
         assert.equal(autenticado.usuario.email, novo.email);
         assert.equal(await db.usuario.count({ where: { email: novo.email, barbeariaId: autenticado.usuario.barbeariaId } }), 1);
         console.log('PASS HTTP: novo ADMIN recebe 202, verificação é chamada e login retorna 200 com a barbearia correta.');
@@ -91,7 +99,7 @@ async function main() {
     console.log('PASS PostgreSQL: concorrência real, um ADMIN/uma barbearia, resposta 409, cliente com mesmo email e login preservado.');
   } finally {
     // Somente fixtures com nome aleatório exclusivo deste teste, em postgres-dev.
-    await db.barbearia.deleteMany({ where: { nome: `Barbearia do ${nome}` } });
+    await db.barbearia.deleteMany({ where: { nome: { in: [`Barbearia do ${nome}`, `Estúdio ${nome}`] } } });
     assert.equal(await db.usuario.count({ where: { email } }), 0);
     assert.equal(await db.barbearia.count({ where: { nome: `Barbearia do ${nome}` } }), 0);
     console.log('PASS limpeza: nenhuma fixture remanescente.');

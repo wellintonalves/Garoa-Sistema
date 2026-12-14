@@ -194,7 +194,20 @@ async function main() {
     ]);
     for (const perfil of ['CLIENTE', 'ADMIN'] as const) {
       const email = perfil.toLowerCase() + '-novo@example.test';
-      const pedido = { ...dados, email, dataNascimento: '1990-01-01' };
+      const loja = {
+        nome: '  Barbearia  Tapajós ', cidade: ' Santarém ', uf: 'pa',
+        rua: 'Av. das Palmeiras', numero: '125', bairro: 'Centro',
+      };
+      const pedido = { ...dados, email, dataNascimento: '1990-01-01',
+        barbearia: perfil === 'ADMIN' ? loja : undefined };
+      if (perfil === 'ADMIN') {
+        const totalEnvios = envios.length;
+        for (const barbearia of [undefined, {}, { ...loja, uf: 'XX' }, { ...loja, nome: ' ' },
+          { ...loja, bairro: '' }, { ...loja, rua: [] }, { ...loja, numero: '' }, { ...loja, cidade: '' }]) {
+          await assert.rejects(CadastroPendente.iniciar(perfil, { ...pedido, barbearia }), { status: 400 });
+        }
+        assert.equal(envios.length, totalEnvios);
+      }
       const antes = await quantidades();
       const relogio = Date.now;
       const agora = Date.now();
@@ -213,6 +226,12 @@ async function main() {
         const novoPedido = await CadastroPendente.iniciar(perfil, pedido);
         assert.notEqual(novoPedido, primeiro);
         assert.deepEqual(await quantidades(), antes, 'expirar e recomeçar não cria contas');
+        if (perfil === 'ADMIN') {
+          const atualizado = await CadastroPendente.iniciar(perfil, {
+            ...pedido, barbearia: { ...loja, numero: 'S/N', id: 'ignorar', slug: 'ignorar' },
+          });
+          assert.equal(atualizado, novoPedido);
+        }
         const certo = envios.at(-1)!.codigo;
         const resultados = await Promise.allSettled([CadastroPendente.confirmar(novoPedido,certo),CadastroPendente.confirmar(novoPedido,certo)]);
         assert.equal(resultados.filter(x=>x.status==='fulfilled').length,1);
@@ -221,6 +240,13 @@ async function main() {
         const [u,c,b,v]=antes;
         assert.deepEqual(await quantidades(), [u+1,c+Number(perfil==='CLIENTE'),b+Number(perfil==='ADMIN'),v]);
         assert.equal(await prisma.usuario.count({where:{email,emailVerificado:true,papel:perfil}}),1);
+        if (perfil === 'ADMIN') {
+          const gestor = await prisma.usuario.findFirstOrThrow({ where: { email, papel: perfil }, include: { barbearia: true } });
+          assert.equal(gestor.barbearia?.nome, 'Barbearia Tapajós');
+          assert.equal(gestor.barbearia.endereco, 'Av. das Palmeiras, S/N - Centro, Santarém - PA');
+          assert.notEqual(gestor.barbearia.id, 'ignorar');
+          assert.notEqual(gestor.barbearia.slug, 'ignorar');
+        }
         console.log('PASS: '+perfil+' pendente, reenvio, expiração, recomeço e confirmação concorrente.');
       } finally { Date.now = relogio; }
     }

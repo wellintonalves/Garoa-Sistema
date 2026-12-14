@@ -16,6 +16,7 @@ interface DadosRegistro {
   aceiteDocumentos?: unknown;
   papel?: Papel;
   barbeariaId?: string;
+  barbearia?: { nome: string; endereco: string };
 }
 
 interface DadosLogin {
@@ -48,6 +49,7 @@ export class AuthService {
   }
 
   static async criarGestorConfirmado(dados: Omit<DadosRegistro,'senha'> & {senhaHash:string}) {
+    if (!dados.barbearia) throw new ErroDeNegocio('Confira os dados da barbearia.');
     await this.registrarConta({...dados,senha:''}, 'ADMIN', undefined, dados.senhaHash);
   }
 
@@ -78,7 +80,11 @@ export class AuthService {
       let barbeariaId = tenantId;
       if (!barbeariaId) {
         const barbearia = await tx.barbearia.create({
-          data: { nome: `Barbearia do ${dados.nome.trim().split(' ')[0]}`, slug: `barbearia-${randomUUID()}` },
+          data: {
+            nome: dados.barbearia?.nome ?? `Barbearia do ${dados.nome.trim().split(' ')[0]}`,
+            endereco: dados.barbearia?.endereco,
+            slug: `barbearia-${randomUUID()}`,
+          },
         });
         barbeariaId = barbearia.id;
       }

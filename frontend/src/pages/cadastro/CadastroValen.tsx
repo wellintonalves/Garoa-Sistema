@@ -12,6 +12,9 @@ import {
   PaperPlaneTilt,
   Check,
   HandWaving,
+  Storefront,
+  MapPin,
+  MapTrifold,
 } from '@phosphor-icons/react';
 import { isAxiosError } from 'axios';
 import api from '../../api/client';
@@ -21,12 +24,16 @@ import desenho from './valeria.svg?raw';
 import foto from './valeria.png';
 import { apresentar, type Etapa } from './movimento';
 import { parar, prepararSom, somDaEtapa } from './sons';
+import { barbeariaVazia, CamposBarbearia, RevisaoBarbearia, validarLoja } from './DadosBarbearia';
 import './cadastro.css';
 
 const corpo = { __html: desenho.replace('_PHOTO_', foto) };
 const icones = {
   nome: HandWaving,
   email: EnvelopeSimple,
+  loja: Storefront,
+  local: MapPin,
+  endereco: MapTrifold,
   tel: Phone,
   birth: Cake,
   pass: LockSimple,
@@ -51,10 +58,13 @@ const Valeria = memo(function Valeria({ etapa }: { etapa: Etapa }) {
 });
 
 const etapasCliente: Etapa[] = ['nome', 'email', 'tel', 'birth', 'pass', 'code'];
-const etapasGestor: Etapa[] = ['nome', 'email', 'pass', 'code'];
+const etapasGestor: Etapa[] = ['nome', 'email', 'loja', 'local', 'endereco', 'pass', 'code'];
 const textos = {
   nome: ['Oi! Eu sou a Valéria.', 'Como posso te chamar?', 'Seu nome'],
   email: ['Prazer, @!', 'Qual é seu e-mail?', 'seu@email.com'],
+  loja: ['', 'Como se chama sua barbearia?', ''],
+  local: ['', 'Em que cidade ela fica?', ''],
+  endereco: ['', 'Qual endereço os clientes vão ver?', ''],
   tel: ['Opcional', 'Qual é seu telefone?', '(00) 00000-0000'],
   birth: ['', 'Quando você nasceu?', 'DD/MM/AAAA'],
   pass: ['', 'Crie uma senha.', 'Pelo menos 6 caracteres'],
@@ -72,7 +82,9 @@ function formatar(campo: Etapa, valor: string) {
       .replace(/^(\d{2}\/\d{2})(\d)/, '$1/$2');
   if (campo !== 'tel') return valor;
   const f = n.slice(0, 11);
-  return f.length < 3 ? f : '(' + f.slice(0, 2) + ') ' + f.slice(2).replace(/^(\d{4,5})(\d{4})$/, '$1-$2');
+  return f.length < 3
+    ? f
+    : '(' + f.slice(0, 2) + ') ' + f.slice(2).replace(/^(\d{4,5})(\d{4})$/, '$1-$2');
 }
 function nascimento(valor: string) {
   const iso = valor.split('/').reverse().join('-');
@@ -106,6 +118,9 @@ export default function CadastroValen({ gestor = false }: { gestor?: boolean }) 
     code: '',
     done: '',
   });
+  const [loja, setLoja] = useState(barbeariaVazia);
+  const [invalidoLoja, setInvalidoLoja] = useState<keyof typeof loja>();
+  const etapaLoja = etapa === 'loja' || etapa === 'local' || etapa === 'endereco';
   const [aceite, setAceite] = useState(false);
   const [visivel, setVisivel] = useState(false);
   const [convite, setConvite] = useState(() =>
@@ -134,7 +149,8 @@ export default function CadastroValen({ gestor = false }: { gestor?: boolean }) 
   useLayoutEffect(() => {
     ativo.current = true;
     const alvo = painel.current!;
-    const medir = () => setCompact(alvo.clientWidth / parseFloat(getComputedStyle(alvo).fontSize) < 15.7);
+    const medir = () =>
+      setCompact(alvo.clientWidth / parseFloat(getComputedStyle(alvo).fontSize) < 15.7);
     const observer = new ResizeObserver(medir);
     observer.observe(alvo);
     const vv = window.visualViewport;
@@ -214,6 +230,8 @@ export default function CadastroValen({ gestor = false }: { gestor?: boolean }) 
         el.removeAttribute('id');
         if (senha) el.value = '';
       });
+      const estado = copia.querySelector('select');
+      if (estado) estado.value = loja.uf;
       // Os símbolos do SVG pertencem somente à ilustração ativa durante o deslize.
       copia.querySelectorAll('defs').forEach((def) => def.remove());
       copia.querySelectorAll('[id]').forEach((el) => el.removeAttribute('id'));
@@ -221,6 +239,7 @@ export default function CadastroValen({ gestor = false }: { gestor?: boolean }) 
     }
     setErro('');
     setAviso('');
+    setInvalidoLoja(undefined);
     setVisivel(false);
     setI(proxima);
   }
@@ -234,7 +253,12 @@ export default function CadastroValen({ gestor = false }: { gestor?: boolean }) 
     navigate(location.pathname, { replace: true, state: null });
     setDados((d) => ({ ...d, pass: '', code: '' }));
     setAceite(false);
-    ir(corrigirEmail ? 1 : !gestor && !dados.birth ? 2 : fluxo.indexOf('pass'));
+    // Depois de recarregar a aba, só o identificador do pedido, nome e e-mail
+    // permanecem no histórico. Solicitar os dados ausentes se o pedido expirar.
+    if (corrigirEmail) ir(fluxo.indexOf('email'));
+    else if (gestor && !loja.nome) ir(fluxo.indexOf('loja'));
+    else if (!gestor && !dados.birth) ir(fluxo.indexOf('tel'));
+    else ir(fluxo.indexOf('pass'));
   }
   async function executar(operacao: () => Promise<void>) {
     if (bloqueio.current) return;
@@ -250,7 +274,8 @@ export default function CadastroValen({ gestor = false }: { gestor?: boolean }) 
         setAviso('O pedido expirou. Confira seus dados e solicite outro código.');
         return;
       }
-      if (ativo.current) setErro(isAxiosError(e) ? e.message : 'Não foi possível concluir. Tente novamente.');
+      if (ativo.current)
+        setErro(isAxiosError(e) ? e.message : 'Não foi possível concluir. Tente novamente.');
     } finally {
       bloqueio.current = false;
       if (ativo.current) setOcupado(false);
@@ -277,6 +302,7 @@ export default function CadastroValen({ gestor = false }: { gestor?: boolean }) 
         email,
         senha: dados.pass,
         papel: 'ADMIN',
+        barbearia: loja,
         aceiteDocumentos,
       });
       usuarioId = data.cadastroId ?? data.usuario?.id;
@@ -312,11 +338,25 @@ export default function CadastroValen({ gestor = false }: { gestor?: boolean }) 
       campo.current?.focus();
     };
     if (etapa === 'nome' && !/\p{L}/u.test(dados.nome)) return invalido('Digite seu nome.');
-    if (etapa === 'email' && (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !campo.current?.validity.valid))
+    if (
+      etapa === 'email' &&
+      (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !campo.current?.validity.valid)
+    )
       return invalido('Confira o endereço de e-mail.');
+    if (etapaLoja) {
+      const falha = validarLoja(etapa, loja);
+      if (falha) {
+        const [chave, mensagem] = falha;
+        setInvalidoLoja(chave);
+        setErro(mensagem);
+        painel.current?.querySelector<HTMLElement>(`[name="${chave}"]`)?.focus();
+        return;
+      }
+    }
     if (etapa === 'tel' && dados.tel && !/^\d{10,11}$/.test(dados.tel.replace(/\D/g, '')))
       return invalido('Inclua o DDD ou toque em Pular.');
-    if (etapa === 'birth' && !nascimento(dados.birth)) return invalido('Confira sua data de nascimento.');
+    if (etapa === 'birth' && !nascimento(dados.birth))
+      return invalido('Confira sua data de nascimento.');
     if (senha && dados.pass.length < 6) return invalido('Use pelo menos 6 caracteres.');
     if (senha && !aceite) {
       setErro('Confira os termos antes de continuar.');
@@ -390,11 +430,24 @@ export default function CadastroValen({ gestor = false }: { gestor?: boolean }) 
               <div className="copy">
                 <div className="talk">{fala.replace('@', () => primeiro)}</div>
                 <h1 id="pergunta-cadastro" tabIndex={-1}>
-                  {pergunta}
+                  {fim && gestor ? 'Sua barbearia está pronta!' : pergunta}
                 </h1>
               </div>
-              <form noValidate onSubmit={avancar} aria-labelledby="pergunta-cadastro" aria-busy={ocupado}>
-                {(codigo || senha) && (
+              <form
+                noValidate
+                onSubmit={avancar}
+                aria-labelledby="pergunta-cadastro"
+                aria-busy={ocupado}
+              >
+                {senha && gestor && (
+                  <RevisaoBarbearia
+                    loja={loja}
+                    email={email}
+                    ocupado={ocupado}
+                    editar={(passo) => ir(fluxo.indexOf(passo))}
+                  />
+                )}
+                {(codigo || (senha && !gestor)) && (
                   <div className="contato">
                     {email}
                     {(senha || pendente?.usuarioId.startsWith('cad_')) && (
@@ -408,7 +461,20 @@ export default function CadastroValen({ gestor = false }: { gestor?: boolean }) 
                     )}
                   </div>
                 )}
-                {!fim && (
+                {etapaLoja && (
+                  <CamposBarbearia
+                    key={etapa}
+                    etapa={etapa}
+                    loja={loja}
+                    invalido={invalidoLoja}
+                    alterar={(chave, valor) => {
+                      setLoja((atual) => ({ ...atual, [chave]: valor }));
+                      setErro('');
+                      setInvalidoLoja(undefined);
+                    }}
+                  />
+                )}
+                {!fim && !etapaLoja && (
                   <div className={'campo' + (senha ? ' senha' : '') + (codigo ? ' codigo' : '')}>
                     <input
                       key={etapa}

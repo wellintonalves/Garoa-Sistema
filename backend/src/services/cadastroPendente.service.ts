@@ -21,6 +21,7 @@ type Pedido = {
     telefone?: string;
     dataNascimento: string;
     barbeariaId?: string;
+    barbearia?: { nome: string; endereco: string };
     codigoIndicacao?: string;
     aceiteDocumentos: unknown;
   };
@@ -85,6 +86,28 @@ function texto(valor: unknown, max: number) {
   return valor.trim();
 }
 
+const estados = new Set('AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' '));
+
+function dadosBarbearia(valor: unknown) {
+  if (!valor || typeof valor !== 'object' || Array.isArray(valor))
+    throw new ErroDeNegocio('Atualize o Valen para informar os dados da barbearia.');
+  const loja = valor as Record<string, unknown>;
+  const campo = (chave: string, max: number) => texto(loja[chave], max).replace(/\s+/gu, ' ');
+  const nome = campo('nome', 90);
+  const cidade = campo('cidade', 80);
+  const uf = campo('uf', 2).toUpperCase();
+  const rua = campo('rua', 110);
+  const numero = campo('numero', 12);
+  const bairro = campo('bairro', 80);
+  if (!/[\p{L}\p{N}]/u.test(nome)) throw new ErroDeNegocio('Digite o nome da barbearia.');
+  if (!/\p{L}/u.test(cidade) || !estados.has(uf))
+    throw new ErroDeNegocio('Confira a cidade e o estado.');
+  if (!/\p{L}/u.test(rua) || !/\p{L}/u.test(bairro) || !/\d|^s\/?n$/i.test(numero))
+    throw new ErroDeNegocio('Confira a rua, o número e o bairro.');
+  // Mesmo campo de endereço usado nas configurações, no mapa e no calendário.
+  return { nome, endereco: `${rua}, ${numero} - ${bairro}, ${cidade} - ${uf}` };
+}
+
 export class CadastroPendente {
   static async iniciar(perfil: Perfil, entrada: Record<string, unknown>) {
     const gestor = perfil === 'ADMIN';
@@ -100,6 +123,7 @@ export class CadastroPendente {
       throw new ErroDeNegocio('Confira o nome e o e-mail.');
     if (typeof senha !== 'string' || senha.length < 6 || senha.length > 256)
       throw new ErroDeNegocio('Use uma senha de 6 a 256 caracteres.');
+    const barbearia = gestor ? dadosBarbearia(entrada.barbearia) : undefined;
     const dataNascimento = gestor ? '' : texto(entrada.dataNascimento, 10);
     if (!gestor) normalizarDataNascimento(dataNascimento);
     registrarAceiteDocumentos(entrada.aceiteDocumentos, gestor ? 'CADASTRO_ADMIN' : 'CADASTRO_CLIENTE');
@@ -126,6 +150,7 @@ export class CadastroPendente {
       telefone,
       barbeariaId,
       codigoIndicacao,
+      barbearia,
     };
     const anterior = porEmail.get(chave);
     if (anterior && anterior.vence > Date.now()) {

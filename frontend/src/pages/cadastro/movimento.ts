@@ -1,9 +1,15 @@
 import { parar, somDaEtapa } from './sons';
-export type Etapa = 'nome' | 'email' | 'tel' | 'birth' | 'pass' | 'code' | 'done';
+export type Etapa =
+  'nome' | 'email' | 'loja' | 'local' | 'endereco' | 'tel' | 'birth' | 'pass' | 'code' | 'done';
 const reduz = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 function animate(target: Element, frames: Keyframe[], duration: number, delay = 0) {
   if (!reduz())
-    target.animate(frames, { duration, delay, easing: 'cubic-bezier(.21,.63,.28,1)', fill: 'backwards' });
+    target.animate(frames, {
+      duration,
+      delay,
+      easing: 'cubic-bezier(.21,.63,.28,1)',
+      fill: 'backwards',
+    });
 }
 const graus = Math.PI / 180;
 const ease = (u: number) => ((u = Math.max(0, Math.min(1, u))), u * u * (3 - 2 * u));
@@ -26,7 +32,8 @@ function posar(rig: SVGSVGElement, etapa: Etapa, delay: number) {
     const add = (name: string, transform: string, opacity = 1) => {
       (quadros[name] ??= []).push({ transform, opacity });
     };
-    const xy = (x: number, y: number, a = 0) => 'translate(' + x + 'px,' + y + 'px) rotate(' + a + 'deg)';
+    const xy = (x: number, y: number, a = 0) =>
+      'translate(' + x + 'px,' + y + 'px) rotate(' + a + 'deg)';
     const rodar = (x: number, y: number, a: number, dx: number, dy: number) =>
       xy(x + dx, y + dy, a) + ' translate(' + -x + 'px,' + -y + 'px)';
     const phase = (t - 0.22) / 0.51,
@@ -234,7 +241,10 @@ export function apresentar(tela: HTMLElement, key: Etapa, first: boolean) {
           { opacity: 0 },
           { opacity: 1, offset: 0.16 },
           { opacity: 1, offset: 0.57, transform: 'translate(' + x + 'px,' + y + 'px) rotate(170deg)' },
-          { opacity: 0, transform: 'translate(' + x * 1.2 + 'px,' + (y + w * 0.27) + 'px) rotate(350deg)' },
+          {
+            opacity: 0,
+            transform: 'translate(' + x * 1.2 + 'px,' + (y + w * 0.27) + 'px) rotate(350deg)',
+          },
         ],
         950 + 18 * j,
         300,
