@@ -1,3 +1,5 @@
+import { CadastroPendente } from '../services/cadastroPendente.service';
+import { ErroDeNegocio } from '../lib/erros';
 import { Router, Request, Response } from 'express';
 import { VerificacaoService } from '../services/verificacao.service';
 import { codigoEnvioLimiter, codigoTentativaLimiter } from '../middlewares/rateLimit.middleware';
@@ -13,9 +15,14 @@ async function enviar(req: Request, res: Response) {
   }
   try {
     // Campos legados email/nome são ignorados: o serviço resolve o destinatário.
-    await VerificacaoService.enviarCodigo(req.body.usuarioId);
+    if (req.body.usuarioId.startsWith('cad_')) await CadastroPendente.reenviar(req.body.usuarioId);
+    else await VerificacaoService.enviarCodigo(req.body.usuarioId);
     res.json({ mensagem: 'Se a conta precisar de confirmação, o código será enviado ao email cadastrado.' });
   } catch (error) {
+    if (error instanceof ErroDeNegocio) {
+      res.status(error.status).json({ erro: error.message });
+      return;
+    }
     console.error('[Verificação] Falha ao enviar código:', error);
     res.status(500).json({ erro: 'Não foi possível enviar o código. Tente novamente em instantes.' });
   }
@@ -30,12 +37,17 @@ router.post('/confirmar', codigoTentativaLimiter, async (req: Request, res: Resp
     return;
   }
   try {
-    if (!await VerificacaoService.verificarCodigo(usuarioId, codigo)) {
+    if (usuarioId.startsWith('cad_')) await CadastroPendente.confirmar(usuarioId, codigo);
+    else if (!await VerificacaoService.verificarCodigo(usuarioId, codigo)) {
       res.status(400).json({ erro: 'Código inválido ou expirado.' });
       return;
     }
     res.json({ mensagem: 'Email verificado com sucesso!' });
   } catch (error) {
+    if (error instanceof ErroDeNegocio) {
+      res.status(error.status).json({ erro: error.message });
+      return;
+    }
     console.error('[Verificação] Falha ao confirmar código:', error);
     res.status(500).json({ erro: 'Não foi possível confirmar o email. Tente novamente em instantes.' });
   }

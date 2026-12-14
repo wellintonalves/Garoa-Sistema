@@ -1,0 +1,563 @@
+.cadastro-valen {
+  --bg: var(--fundo-painel);
+  --ink: var(--texto-principal);
+  --soft: color-mix(in srgb, var(--fundo-superficie) 48%, var(--bg));
+  --accent: color-mix(in srgb, var(--cor-primaria) 84%, var(--fundo-painel));
+  --clay: var(--cor-primaria-texto);
+  --paper: color-mix(in srgb, var(--cor-primaria-suave) 64%, var(--bg));
+  --shade: var(--borda-sutil);
+  font: 400 1.0625rem/1.4 var(--fonte-sans);
+  background: var(--bg);
+  color: var(--ink);
+  letter-spacing: -0.012em;
+  overflow-x: clip;
+  overflow-wrap: anywhere;
+  min-height: 100svh;
+}
+[data-tema='escuro'] .cadastro-valen {
+  --soft: var(--fundo-superficie);
+  --accent: var(--cor-primaria-ativa);
+  --clay: color-mix(in srgb, var(--cor-primaria-texto) 85%, var(--ink));
+}
+.cadastro-valen {
+  .pagina {
+    max-width: 1640px;
+    margin: auto;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    padding: clamp(16px, 3.6vh, 44px) 5vw 16px;
+  }
+  button,
+  input,
+  summary,
+  a {
+    font: inherit;
+    letter-spacing: inherit;
+    min-width: 0;
+  }
+  button,
+  a,
+  summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    min-height: 48px;
+    line-height: 1.25;
+    color: var(--clay);
+  }
+  button:disabled {
+    color: var(--texto-secundario);
+    cursor: default;
+  }
+  :is(button, a, input, summary):focus-visible {
+    outline: 3px solid var(--clay);
+    outline-offset: 3px;
+  }
+  button:active {
+    transform: scale(0.98);
+  }
+  header,
+  .track,
+  .marca {
+    display: flex;
+    align-items: center;
+  }
+  header {
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 4px 10px;
+  }
+  .marca {
+    color: var(--ink);
+    font-weight: 700;
+    letter-spacing: -0.045em;
+    font-size: 1.26em;
+    gap: 0;
+  }
+  .marca b {
+    background: var(--accent);
+    color: var(--texto-sobre-primaria);
+    border-radius: 11px;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    margin-right: 9px;
+  }
+  .marca span {
+    font-weight: 400;
+    margin-left: 0.2em;
+  }
+  main {
+    margin: auto;
+    position: relative;
+    isolation: isolate;
+    width: min(96%, 940px);
+    --espaco: clamp(26px, 4vw, 65px);
+    padding-block: 32px 20px;
+    min-height: min(72svh, 570px);
+  }
+  .track {
+    display: flex;
+    gap: 12px;
+    min-height: 48px;
+    width: calc((100% - var(--espaco)) * 6 / 11);
+    margin: 0 0 36px auto;
+    color: var(--texto-secundario);
+    font-size: 0.9em;
+  }
+  .track button {
+    color: var(--ink);
+    width: 48px;
+    margin-left: -10px;
+  }
+  .rail {
+    height: 7px;
+    background: var(--borda-sutil);
+    flex: 1;
+    overflow: hidden;
+    border-radius: 9px;
+  }
+  .rail div {
+    height: 100%;
+    border-radius: inherit;
+    background: var(--accent);
+    transition: width 0.4s ease-out;
+  }
+  .sheet {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    column-gap: var(--espaco);
+    align-items: start;
+    grid-template-areas: 'person answer';
+  }
+  .sheet.outgoing {
+    position: absolute;
+    left: 0;
+    right: 0;
+    pointer-events: none;
+    user-select: none;
+  }
+  section {
+    grid-area: answer;
+    min-width: 0;
+  }
+  .scene {
+    grid-area: person;
+    display: grid;
+    grid-template-columns: 100%;
+    place-items: center;
+    min-width: 0;
+    align-self: start;
+    margin-top: -34px;
+  }
+  .stage {
+    position: relative;
+    width: min(108%, 56svh);
+    aspect-ratio: 5/4;
+    isolation: isolate;
+  }
+  .hero .scene {
+    margin-top: -66px;
+  }
+  .hero .stage {
+    width: min(135%, 71svh);
+  }
+  .stage .rig,
+  .figura,
+  .spray,
+  .orbita {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  .rig g {
+    transform-origin: 0 0;
+    transform-box: view-box;
+  }
+  .rig .open,
+  .sorriso,
+  .piscada {
+    opacity: 0;
+  }
+  [data-etapa='pass'] .piscada {
+    opacity: 1;
+    animation: none;
+  }
+  :is(.hero, [data-etapa='email'], [data-etapa='birth']) .sorriso {
+    opacity: 1;
+  }
+  .badge {
+    padding: 0;
+    position: absolute;
+    right: 5%;
+    top: 47%;
+    width: 16%;
+    aspect-ratio: 1;
+    background: var(--bg);
+    color: var(--clay);
+    border-radius: 35%;
+    display: grid;
+    place-items: center;
+    box-shadow: 0 6px 24px var(--borda-sutil);
+    transform: rotate(8deg);
+  }
+  .badge svg {
+    width: 68%;
+    height: auto;
+  }
+  [data-etapa='nome'] .badge {
+    display: none;
+  }
+  [data-etapa='done'] .badge {
+    top: 14%;
+  }
+  .spray i {
+    position: absolute;
+    left: 50%;
+    top: 57%;
+    width: 2.1%;
+    height: 4%;
+    border-radius: 3px;
+    opacity: 0;
+  }
+  .copy {
+    position: relative;
+    width: fit-content;
+    max-width: 100%;
+    background: var(--paper);
+    padding: 1.28em 1.56em;
+    border-radius: 26px;
+    transform-origin: left center;
+  }
+  .copy::before {
+    content: '';
+    position: absolute;
+    left: -13px;
+    top: 41%;
+    width: 17px;
+    height: 22px;
+    background: inherit;
+    clip-path: polygon(100% 0, 100% 100%, 0 47%, 0 43%);
+  }
+  .talk {
+    color: var(--clay);
+    font-weight: 600;
+    font-size: 1.04em;
+    margin-bottom: 0.34em;
+  }
+  .talk:empty {
+    display: none;
+  }
+  h1 {
+    margin: 0;
+    font: 600 1.95em/1.12 var(--fonte-sans);
+    letter-spacing: -0.038em;
+    outline: none;
+    text-wrap: balance;
+  }
+  form {
+    min-width: 0;
+    margin-top: 24px;
+  }
+  .campo {
+    position: relative;
+  }
+  input:not([type='checkbox']) {
+    width: 100%;
+    min-height: 58px;
+    background: var(--soft);
+    border: 1px solid color-mix(in srgb, var(--ink) 19%, var(--bg));
+    border-radius: 17px;
+    padding: 12px 16px;
+    font-size: 1.06em;
+  }
+  input::placeholder {
+    color: var(--texto-secundario);
+  }
+  .campo.senha input {
+    padding-right: 56px;
+  }
+  .senha button {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 48px;
+    color: var(--ink);
+  }
+  .contato {
+    margin-bottom: 10px;
+    color: var(--texto-secundario);
+  }
+  .contato button {
+    margin-left: 8px;
+    font-size: 0.92em;
+  }
+  .codigo input {
+    letter-spacing: 0.26em;
+    text-align: center;
+    font-variant-numeric: tabular-nums;
+  }
+  .aceite {
+    margin-top: 12px;
+  }
+  .aviso {
+    margin-top: 8px;
+    color: var(--clay);
+  }
+  .go {
+    background: var(--accent);
+    color: var(--texto-sobre-primaria);
+    margin-top: 18px;
+    padding: 13px 16px;
+    border-radius: 18px;
+    width: 100%;
+    min-height: 58px;
+    font-size: 1.07em;
+    font-weight: 650;
+  }
+  .go:disabled {
+    opacity: 0.75;
+  }
+  .extra {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 0 14px;
+    margin-top: 5px;
+  }
+  .extra details {
+    width: 100%;
+    text-align: center;
+  }
+  .extra summary {
+    display: list-item;
+    line-height: 48px;
+  }
+  @media (max-width: 900px) {
+    .pagina {
+      max-width: 560px;
+      padding: calc(10px + env(safe-area-inset-top)) clamp(18px, 5.6vw, 32px)
+        calc(8px + env(safe-area-inset-bottom));
+    }
+    .marca {
+      font-size: 1.13em;
+    }
+    .marca b {
+      width: 32px;
+      height: 32px;
+    }
+    main {
+      margin: clamp(4px, calc(10svh - 76px), 38px) 0 auto;
+      padding-block: 12px 16px;
+      width: 100%;
+      min-height: 0;
+    }
+    .track {
+      margin: 0 0 4px;
+      width: 100%;
+    }
+    .sheet {
+      grid-template-columns: 40% 1fr;
+      grid-template-areas: 'person bubble' 'response response';
+      gap: 0;
+      align-items: center;
+    }
+    section {
+      display: contents;
+    }
+    .copy {
+      grid-area: bubble;
+      width: 100%;
+      padding: 1em;
+      border-radius: 22px;
+    }
+    .talk {
+      font-size: 1em;
+    }
+    h1 {
+      font-size: 1.39em;
+      line-height: 1.17;
+      letter-spacing: -0.025em;
+    }
+    form {
+      grid-area: response;
+      margin-top: 19px;
+    }
+    .scene {
+      align-self: center;
+      margin: clamp(0px, calc(16svh - 104px), 54px) 4% clamp(0px, calc(16svh - 104px), 54px) 0;
+    }
+    .stage {
+      width: min(57vw, 27svh, 268px);
+    }
+    .sheet:not(.hero) .badge {
+      right: auto;
+      left: 18%;
+      top: 61%;
+      width: 15.5%;
+    }
+    .hero,
+    .compact:not(.hero) {
+      grid-template-columns: 100%;
+      grid-template-areas: 'greet' 'person' 'title' 'response';
+    }
+    .compact .scene,
+    .hero .scene {
+      margin: 0;
+    }
+    .compact .copy {
+      grid-area: title;
+      justify-self: center;
+    }
+    .compact .copy::before,
+    .hero .copy::before {
+      display: none;
+    }
+    .hero .copy {
+      display: contents;
+    }
+    .hero .talk {
+      grid-area: greet;
+      justify-self: center;
+      font-size: 1.04em;
+      text-align: center;
+      background: var(--paper);
+      border-radius: 20px;
+      position: relative;
+      margin: 8px 0 0;
+      padding: 0.7em 1.12em;
+      transform-origin: center bottom;
+    }
+    .hero .talk:after {
+      content: '';
+      position: absolute;
+      width: 22px;
+      height: 13px;
+      top: 99%;
+      left: calc(50% - 11px);
+      background: inherit;
+      clip-path: polygon(0 0, 100% 0, 51% 100%, 48% 100%);
+    }
+    .hero h1 {
+      grid-area: title;
+      text-align: center;
+      font-size: clamp(1.42em, 6.95vw, 1.86em);
+      margin: 16px auto 0;
+      letter-spacing: -0.031em;
+    }
+    .hero .stage {
+      width: min(105vw, 45svh, 484px);
+      margin-top: 18px;
+    }
+    .go {
+      margin-top: 14px;
+    }
+    &.typing .pagina {
+      padding-top: 4px;
+    }
+    &.typing header,
+    &.typing .hero .talk {
+      display: none;
+    }
+    &.typing .sheet .scene,
+    &.typing main {
+      margin: 0;
+    }
+    &.typing .sheet .stage {
+      width: min(38vw, 24vh, 148px);
+      margin: 0;
+    }
+    &.typing .sheet h1 {
+      font-size: 1.2em;
+      margin: 4px auto;
+    }
+    &.typing form,
+    &.typing .go {
+      margin-top: 8px;
+    }
+  }
+  @media (max-width: 900px) and (max-height: 740px) {
+    .hero .stage {
+      width: min(75vw, 34svh);
+    }
+    .hero h1 {
+      margin-top: 8px;
+    }
+    h1 {
+      font-size: 1.24em;
+    }
+    main {
+      padding-block: 2px;
+    }
+    form {
+      margin-top: 12px;
+    }
+    .go,
+    input:not([type='checkbox']) {
+      min-height: 52px;
+    }
+  }
+  @media (max-width: 900px) and (max-height: 605px) {
+    .hero .stage {
+      width: 28svh;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .piscada {
+      animation: valenBlink 4.5s steps(1) infinite;
+    }
+    .rig .twirl {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: valenGira 6.8s linear infinite;
+    }
+    .rig .drift {
+      transform-origin: 280px 221px;
+      animation: valenOrbita 6.4s ease-in-out infinite;
+    }
+    .orbita {
+      transform-origin: 50% 53%;
+      animation: valenOrbita 4.8s ease-in-out infinite;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rail div {
+      transition: none;
+    }
+  }
+}
+@keyframes valenBlink {
+  0%,
+  63%,
+  66%,
+  100% {
+    opacity: 0;
+  }
+  64%,
+  65% {
+    opacity: 1;
+  }
+}
+@keyframes valenGira {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes valenOrbita {
+  0%,
+  100% {
+    transform: rotate(-7deg);
+  }
+  50% {
+    transform: rotate(8deg);
+  }
+}

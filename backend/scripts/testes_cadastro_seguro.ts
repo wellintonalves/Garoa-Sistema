@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import assert from 'node:assert/strict';
 import { Prisma, type Cliente, type Usuario } from '@prisma/client';
 import type { Response } from 'express';
@@ -6,9 +7,9 @@ import type { AuthRequest } from '../src/types';
 
 // Serviços/controlador reais com persistência em memória. Sem PostgreSQL,
 // provedores, credenciais reais ou verificação de concorrência do banco.
-process.env.JWT_SECRET = 'teste-cadastro-admin-segredo-sintetico';
-process.env.JWT_SECRET_CLIENTE = 'teste-cadastro-cliente-segredo-sintetico';
-process.env.JWT_SECRET_BARBEIRO = 'teste-cadastro-barbeiro-segredo-sintetico';
+process.env.JWT_SECRET = randomBytes(32).toString('hex');
+process.env.JWT_SECRET_CLIENTE = randomBytes(32).toString('hex');
+process.env.JWT_SECRET_BARBEIRO = randomBytes(32).toString('hex');
 
 type Loja = { id: string; slug: string; nome: string; ativo: boolean };
 type Conexao = { id: string; clienteId: string; barbeariaId: string; ativo: boolean };
@@ -33,7 +34,7 @@ function registrarEscrita(operacao: string) {
 function usuarioFixture(dados: Partial<Usuario> = {}): Usuario {
   return {
     id: `usuario-${++sequencia}`, nome: 'Cliente sintético', email: `fixture-${sequencia}@example.test`,
-    senha: 'hash-sintetico', papel: 'CLIENTE', barbeariaId: null,
+    senha: randomBytes(24).toString('hex'), papel: 'CLIENTE', barbeariaId: null,
     emailVerificado: false, codigoVerificacao: null, codigoExpiracao: null,
     aceiteDocumentosEm: null, termosUsoVersao: null, privacidadeVersao: null,
     aceiteDocumentosOrigem: null, createdAt: new Date('2020-01-01T12:00:00Z'), ...dados,
@@ -128,6 +129,14 @@ const fake = {
   configuracaoFidelidade: { findUnique: async () => null },
   $queryRaw: async (sql: Prisma.Sql) => {
     assert.equal(profundidadeTransacao, 1, 'duplicidade consultada dentro da transação');
+    if (sql.sql.includes('LEFT JOIN clientes')) {
+      assert.match(sql.sql, /u.papel = 'CLIENTE' AND u."barbeariaId" IS NULL/);
+      assert.match(sql.sql, /lower\(btrim\(u.email\)\) = \?/);
+      return usuarios.filter(u => u.papel === 'CLIENTE' && u.barbeariaId === null
+        && u.email.trim().toLowerCase() === sql.values[0]).map(u => ({
+          ...u, clienteId: clientes.find(c => c.usuarioId === u.id)?.id ?? null,
+        }));
+    }
     // O fake valida a forma da consulta; não interpreta SQL arbitrário nem simula concorrência.
     assert.match(sql.sql.replace(/\s+/g, ' '), /WHERE lower\(btrim\(email\)\) = \? AND \(\(papel = 'ADMIN' AND \? = 'ADMIN'\) OR "barbeariaId" = \?\) LIMIT 1/);
     assert.equal(sql.values.length, 3);
@@ -148,7 +157,7 @@ const fake = {
 (globalThis as typeof globalThis & { prisma?: unknown }).prisma = { $extends: () => fake };
 
 const aceiteDocumentos = { aceito: true, termosVersao: '2026-09-15', privacidadeVersao: '2026-09-15' };
-const dados = { nome: 'Pessoa Sintética', email: ' Pessoa@example.test ', senha: 'senha-sintetica', aceiteDocumentos };
+const dados = { nome: 'Pessoa Sintética', email: ' Pessoa@example.test ', senha: randomBytes(24).toString('hex'), aceiteDocumentos };
 
 function zerar() {
   usuarios = []; clientes = []; lojas = []; conexoes = []; historico = [];

@@ -1,3 +1,4 @@
+import { prepararSom } from '../cadastro/sons';
 import { memo, useLayoutEffect, useRef, useState, type FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import { isAxiosError } from 'axios';
@@ -87,13 +88,13 @@ export default function LoginValen({ perfil }: { perfil: Perfil }) {
           {perfil === 'cliente' && (
             <>
               <span>Primeira vez aqui?</span>
-              <Link className="text" id="signup" to="/cadastro">
+              <Link className="text" id="signup" onClick={prepararSom} to="/cadastro">
                 Criar conta grátis
               </Link>
             </>
           )}
           {perfil === 'admin' && (
-            <Link className="text" id="signup" to="/admin/primeiro-acesso">
+            <Link className="text" id="signup" onClick={prepararSom} to="/admin/primeiro-acesso">
               Primeiro acesso
             </Link>
           )}

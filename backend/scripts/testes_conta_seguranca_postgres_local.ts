@@ -1,3 +1,4 @@
+import { randomBytes } from 'node:crypto';
 import assert from 'node:assert/strict';
 import bcrypt from 'bcryptjs';
 
@@ -13,13 +14,13 @@ for (const chave of ['DATABASE_URL', 'DIRECT_URL']) {
   assert.equal(url.username, 'valen_test');
   assert.equal(url.search, '', 'não aceitar redirecionamento via parâmetros da conexão');
 }
-process.env.JWT_SECRET = 'postgres-teste-admin-segredo-sintetico';
-process.env.JWT_SECRET_CLIENTE = 'postgres-teste-cliente-segredo-sintetico';
-process.env.JWT_SECRET_BARBEIRO = 'postgres-teste-barbeiro-segredo-sintetico';
+process.env.JWT_SECRET = randomBytes(32).toString('hex');
+process.env.JWT_SECRET_CLIENTE = randomBytes(32).toString('hex');
+process.env.JWT_SECRET_BARBEIRO = randomBytes(32).toString('hex');
 delete process.env.RESEND_API_KEY;
 
 const aceiteDocumentos = { aceito: true, termosVersao: '2026-09-15', privacidadeVersao: '2026-09-15' };
-const dados = { nome: 'Teste Isolado', email: 'dono@example.test', senha: 'senha-sintetica', aceiteDocumentos };
+const dados = { nome: 'Teste Isolado', email: 'dono@example.test', senha: randomBytes(24).toString('hex'), aceiteDocumentos };
 const envios: { finalidade: 'verificacao' | 'recuperacao'; email: string; codigo: string }[] = [];
 
 async function main() {
@@ -73,7 +74,7 @@ async function main() {
     const antigos = [];
     for (const [indice, barbeariaId] of [unidadeA.id, unidadeB.id, null].entries()) {
       const usuario = await prisma.usuario.create({ data: {
-        nome: `Cliente antigo ${indice}`, email: `antigo-${indice}@example.test`, senha: 'hash-sintetico',
+        nome: `Cliente antigo ${indice}`, email: `antigo-${indice}@example.test`, senha: randomBytes(24).toString('hex'),
         papel: 'CLIENTE', barbeariaId, emailVerificado: false, createdAt: new Date('2020-01-01T12:00:00Z'),
       } });
       const cliente = await prisma.cliente.create({ data: { usuarioId: usuario.id, barbeariaId } });
@@ -164,6 +165,65 @@ async function main() {
     await prisma.usuario.update({ where: { id: usuarioExpirado.id }, data: { codigoVerificacao: '123456', codigoExpiracao: new Date(Date.now() + 60_000) } });
     assert.equal(await VerificacaoService.verificarCodigo(usuarioExpirado.id, '123456'), false, 'código legado puro não é aceito');
     console.log('PASS PostgreSQL: orçamento de tentativas resiste a concorrência; reenvio não desbloqueia, códigos expirados/legados falham.');
+    const juntar = (email: string) => ClienteAppService.registrar({
+      ...dados, email, dataNascimento: '1990-01-01',
+    });
+    const simultaneos = await Promise.all([juntar(' Par@EXAMPLE.test '), juntar('par@example.test')]);
+    assert.equal(simultaneos.filter(r => r.isNovo).length, 1);
+    assert.equal(simultaneos[0].cliente.usuarioId, simultaneos[1].cliente.usuarioId);
+    assert.equal(simultaneos[0].cliente.clienteId, simultaneos[1].cliente.clienteId);
+    assert.equal(await prisma.usuario.count({ where: { email: 'par@example.test' } }), 1);
+    const id = simultaneos[0].cliente.usuarioId;
+    assert.equal(await prisma.cliente.count({ where: { usuarioId: id } }), 1);
+    const original = await prisma.usuario.findUniqueOrThrow({ where: { id } });
+    await assert.rejects(ClienteAppService.registrar({
+      ...dados, nome: 'Tentativa paralela', email: 'par@example.test',
+      senha: randomBytes(24).toString('hex'), dataNascimento: '1990-01-01',
+    }), { status: 409 });
+    assert.deepEqual(await prisma.usuario.findUnique({ where: { id } }), original);
+    const inicioEnvios = envios.length;
+    await Promise.all([VerificacaoService.enviarCodigo(id), VerificacaoService.enviarCodigo(id)]);
+    assert.equal(envios.length, inicioEnvios + 1);
+    assert.ok(await VerificacaoService.verificarCodigo(id, envios.at(-1)!.codigo));
+    await assert.rejects(juntar(' PAR@example.test '), { status: 409 });
+    assert.equal(await prisma.usuario.count({ where: { email: 'par@example.test' } }), 1);
+    console.log('PASS PostgreSQL: cadastro global concorrente, um usuário, um cliente e um envio de código.');
+    const { CadastroPendente } = await import('../src/services/cadastroPendente.service');
+    const quantidades = async () => Promise.all([
+      prisma.usuario.count(), prisma.cliente.count(), prisma.barbearia.count(), prisma.clienteBarbearia.count(),
+    ]);
+    for (const perfil of ['CLIENTE', 'ADMIN'] as const) {
+      const email = perfil.toLowerCase() + '-novo@example.test';
+      const pedido = { ...dados, email, dataNascimento: '1990-01-01' };
+      const antes = await quantidades();
+      const relogio = Date.now;
+      const agora = Date.now();
+      try {
+        const primeiro = await CadastroPendente.iniciar(perfil, pedido);
+        const primeiroCodigo = envios.at(-1)!.codigo;
+        assert.deepEqual(await quantidades(), antes, 'iniciar não cria conta ou unidade');
+        const repeticao = await CadastroPendente.iniciar(perfil, {...pedido,email:' '+email.toUpperCase()+' '});
+        assert.equal(repeticao, primeiro);
+        await assert.rejects(CadastroPendente.confirmar(primeiro, primeiroCodigo === '111111' ? '222222':'111111'), {status:400});
+        await assert.rejects(CadastroPendente.reenviar(primeiro), {status:429});
+        Date.now = () => agora+61000;
+        await CadastroPendente.reenviar(primeiro);
+        Date.now = () => agora+610000;
+        await assert.rejects(CadastroPendente.confirmar(primeiro, envios.at(-1)!.codigo), {status:410});
+        const novoPedido = await CadastroPendente.iniciar(perfil, pedido);
+        assert.notEqual(novoPedido, primeiro);
+        assert.deepEqual(await quantidades(), antes, 'expirar e recomeçar não cria contas');
+        const certo = envios.at(-1)!.codigo;
+        const resultados = await Promise.allSettled([CadastroPendente.confirmar(novoPedido,certo),CadastroPendente.confirmar(novoPedido,certo)]);
+        assert.equal(resultados.filter(x=>x.status==='fulfilled').length,1);
+        await assert.rejects(CadastroPendente.confirmar(novoPedido,certo), {status:410});
+        await assert.rejects(CadastroPendente.iniciar(perfil, pedido), {status:409});
+        const [u,c,b,v]=antes;
+        assert.deepEqual(await quantidades(), [u+1,c+Number(perfil==='CLIENTE'),b+Number(perfil==='ADMIN'),v]);
+        assert.equal(await prisma.usuario.count({where:{email,emailVerificado:true,papel:perfil}}),1);
+        console.log('PASS: '+perfil+' pendente, reenvio, expiração, recomeço e confirmação concorrente.');
+      } finally { Date.now = relogio; }
+    }
   } finally {
     EmailService.enviarCodigoVerificacao = verificarOriginal;
     EmailService.enviarCodigoRecuperacaoSenha = recuperarOriginal;

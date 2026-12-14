@@ -43,7 +43,6 @@ const FidelidadeTenant = lazy(() => import('./pages/tenant/app/FidelidadeTenant'
 const Perfil = lazy(() => import('./pages/tenant/app/Perfil').then(m => ({ default: m.Perfil })));
 
 const LoginValen = lazy(() => import('./pages/publico/LoginValen'));
-const ClienteCadastro = lazy(() => import('./pages/cliente/ClienteCadastro').then(m => ({ default: m.ClienteCadastro })));
 const ClienteHome = lazy(() => import('./pages/cliente/ClienteHome').then(m => ({ default: m.ClienteHome })));
 const ClienteBarbeariaInicio = lazy(() => import('./pages/cliente/barbearia/ClienteBarbeariaInicio').then(m => ({ default: m.ClienteBarbeariaInicio })));
 const ClienteBarbeariaAgendar = lazy(() => import('./pages/cliente/barbearia/ClienteBarbeariaAgendar').then(m => ({ default: m.ClienteBarbeariaAgendar })));
@@ -54,7 +53,6 @@ const ClienteBarbeariaHistorico = lazy(() => import('./pages/cliente/barbearia/C
 const Convite = lazy(() => import('./pages/cliente/Convite').then(m => ({ default: m.Convite })));
 
 
-const AdminPrimeiroAcesso = lazy(() => import('./pages/admin/AdminPrimeiroAcesso').then(m => ({ default: m.AdminPrimeiroAcesso })));
 const AdminChat = lazy(() => import('./pages/admin/AdminChat').then(m => ({ default: m.AdminChat })));
 const AdminFidelidade = lazy(() => import('./pages/admin/Fidelidade').then(m => ({ default: m.Fidelidade })));
 
@@ -63,6 +61,7 @@ const BarbeiroAgenda = lazy(() => import('./pages/barbeiro/BarbeiroAgenda').then
 const BarbeiroComissoes = lazy(() => import('./pages/barbeiro/BarbeiroComissoes').then(m => ({ default: m.BarbeiroComissoes })));
 const BarbeiroPerfil = lazy(() => import('./pages/barbeiro/BarbeiroPerfil').then(m => ({ default: m.BarbeiroPerfil })));
 
+const CadastroValen = lazy(() => import('./pages/cadastro/CadastroValen'));
 const VerificarEmail = lazy(() => import('./pages/VerificarEmail').then(m => ({ default: m.VerificarEmail })));
 const RecuperarSenha = lazy(() => import('./pages/RecuperarSenha').then(m => ({ default: m.RecuperarSenha })));
 
@@ -90,7 +89,7 @@ export function App() {
                   <Route path="/politica-de-privacidade" element={<ErrorBoundary><DocumentoLegal tipo="privacidade" /></ErrorBoundary>} />
                   {/* === Tela Principal — Login do Cliente === */}
                   <Route path="/" element={<ErrorBoundary><LoginValen perfil="cliente" /></ErrorBoundary>} />
-                  <Route path="/cadastro" element={<ClienteCadastro />} />
+                  <Route path="/cadastro" element={<ErrorBoundary><CadastroValen key="cliente" /></ErrorBoundary>} />
                   <Route path="/verificar-email" element={<VerificarEmail />} />
                   <Route path="/recuperar-senha" element={<RecuperarSenha />} />
                   <Route path="/convite/:slug/:codigo" element={<Convite />} />
@@ -110,7 +109,7 @@ export function App() {
 
                   {/* === Login do Administrador === */}
                   <Route path="/admin/login" element={<ErrorBoundary><LoginValen perfil="admin" /></ErrorBoundary>} />
-                  <Route path="/admin/primeiro-acesso" element={<AdminPrimeiroAcesso />} />
+                  <Route path="/admin/primeiro-acesso" element={<ErrorBoundary><CadastroValen key="gestor" gestor /></ErrorBoundary>} />
 
                   {/* === Login do Barbeiro === */}
                   <Route path="/barbeiro/login" element={<ErrorBoundary><LoginValen perfil="barbeiro" /></ErrorBoundary>} />

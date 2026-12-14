@@ -47,13 +47,17 @@ export class AuthService {
     return this.registrarConta(dados, 'CLIENTE', dados.barbeariaId);
   }
 
-  private static async registrarConta(dados: DadosRegistro, papel: 'ADMIN' | 'CLIENTE', tenantId?: string): Promise<RespostaAuth> {
+  static async criarGestorConfirmado(dados: Omit<DadosRegistro,'senha'> & {senhaHash:string}) {
+    await this.registrarConta({...dados,senha:''}, 'ADMIN', undefined, dados.senhaHash);
+  }
+
+  private static async registrarConta(dados: DadosRegistro, papel: 'ADMIN' | 'CLIENTE', tenantId?: string, hashConfirmado?:string): Promise<RespostaAuth> {
     const aceite = registrarAceiteDocumentos(dados.aceiteDocumentos, papel === 'ADMIN' ? 'CADASTRO_ADMIN' : 'CADASTRO_TENANT');
     const email = dados.email.trim().toLowerCase();
     if (!email) {
       throw new ErroDeNegocio('Dados de cadastro inválidos', 400);
     }
-    const senhaHash = await bcrypt.hash(dados.senha, authConfig.saltRounds);
+    const senhaHash = hashConfirmado ?? await bcrypt.hash(dados.senha, authConfig.saltRounds);
     const usuario = await prisma.$transaction(async tx => {
       if (papel === 'CLIENTE') {
         const barbearia = await tx.barbearia.findFirst({ where: { id: tenantId, ativo: true }, select: { id: true } });
@@ -79,7 +83,7 @@ export class AuthService {
         barbeariaId = barbearia.id;
       }
       return tx.usuario.create({
-        data: { nome: dados.nome, email, senha: senhaHash, papel, barbeariaId, ...aceite },
+        data: { nome: dados.nome, email, senha: senhaHash, papel, barbeariaId, emailVerificado: !!hashConfirmado, ...aceite },
       });
     }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable }).catch((error: unknown) => {
       if (error instanceof Prisma.PrismaClientKnownRequestError && ['P2034', 'P2002'].includes(error.code)) {

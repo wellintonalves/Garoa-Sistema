@@ -1,0 +1,62 @@
+<svg class="rig" viewBox="0 0 560 448" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<clipPath id="cabeca"><path d="M0 0H1254V664H691L686 713L638 765L560 776L539 692L469 680L430 740L410 783L349 843H0Z"/></clipPath>
+<g id="tenis">
+ <path fill="#ed905a" d="M-12 -9H11L10 8H-13Z"/>
+ <path fill="#fff2db" stroke="#e5c3a2" stroke-width="2" d="M-11 2Q2 6 9 1Q14-1 15 5L16 15H-31Q-35 7-27 5L-18 2Q-16-2-11 2"/>
+ <path d="M-31 13H15Q17 19 12 19H-27Q-33 19-31 13" fill="#c8562e"/>
+ <path d="m-15 3 4 4m3-3 3 3" stroke="#e28455" stroke-width="2"/>
+</g>
+<g id="aberta" transform="scale(.55)">
+<path d="M-11 12 Q-19 4-19-10L-19-30 C-19-36-12-36-12-30L-11-18L-10-40C-10-46-3-46-3-40L-3-20L-1-45C0-51 7-50 7-44L6-20L10-37C12-43 19-41 18-35L16-10Q16-6 20-12L24-19C28-24 34-20 31-14L24 0Q21 6 12 12L11 23H-10Z" fill="#ffad80"/>
+<path d="M16-9Q6-7 5 0" stroke="#e68456" stroke-width="2.3" fill="none" stroke-linecap="round"/>
+</g>
+<g id="relax"><path fill="#ffaf81" d="M-9-7Q-15-1-11 13Q-9 21-4 18Q2 22 6 16Q11 13 10 6L11 1Q13-5 8-9Z"/><path d="M6 1Q9 8 5 9" stroke="#df784c" stroke-width="2.4" fill="none"/></g>
+<g id="ombro"><path d="M0 0V45" stroke="#cf4207" stroke-width="26"/><path d="M-5 1V42" stroke="#e9550c" stroke-width="16"/></g>
+<g id="punho"><path d="M0 32V49" stroke="#ffad80" stroke-width="15"/><path d="M0 0V32" stroke="#e9550c" stroke-width="25"/><path d="M-13 27H13V37Q13 41 9 41H-9Q-13 41-13 37Z" fill="#fc7828"/><circle cx="7" cy="34" r="2" fill="#ffd779"/></g>
+<g id="coxa"><path d="M0 0V51" stroke="currentColor" stroke-width="29"/></g>
+<g id="canela"><path d="M-14.5-1Q0-10 14.5-1L12 47Q0 51-12 47Z" fill="currentColor"/><rect x="-13" y="40" width="26" height="9" rx="3" fill="#604035"/></g>
+<path id="brilho" d="M0-18Q1-2 14 0Q1 1 0 18Q-1 2-14 0Q-1-1 0-18Z"/>
+</defs>
+<g transform="translate(80 4)"><g class="drift"><g class="sparkles" fill="#e67b45">
+ <g transform="translate(59 113) scale(1.27)"><use class="twirl" href="#brilho"/></g><g transform="translate(87 80) scale(.61)"><use class="twirl" href="#brilho" fill="#f6a044"/></g>
+ <g transform="translate(344 310) scale(.76)"><use class="twirl" href="#brilho"/></g><g transform="translate(368 287) scale(.42)"><use class="twirl" href="#brilho" fill="#edaa37"/></g>
+ <circle cx="39" cy="146" r="4"/><circle cx="328" cy="87" r="5"/>
+</g></g>
+<g class="liftlines" stroke="#e28754" fill="none" stroke-width="5"><path d="M113 334l-17 33M125 353l-8 18M297 326l16 32M282 345l8 17"/></g>
+<ellipse class="floor" cx="199" cy="425" rx="72" ry="9" fill="var(--shade)"/>
+<g color="#38251f">
+ <g class="thighL"><use href="#coxa"/></g><g class="calfL"><use href="#canela"/></g>
+ <g class="shoeL"><use href="#tenis"/></g>
+</g>
+<g color="#50332b">
+ <g class="thighR"><use href="#coxa"/></g><g class="calfR"><use href="#canela"/></g>
+ <g class="shoeR"><use href="#tenis" transform="scale(-1 1)"/></g>
+</g>
+<g class="upperL"><use href="#ombro"/></g><g class="upperR"><use href="#ombro" transform="scale(-1 1)"/></g>
+<g class="suit">
+ <path d="M168 291Q200 285 232 291L229 314Q211 316 200 313Q190 316 171 314Z" fill="#3b2622"/>
+ <path d="M177 212L201 205L225 212L224 294H176Z" fill="#ff8b32"/>
+ <path d="M184 187H217L221 213Q204 242 202 242L177 215Z" fill="#ffab7f"/>
+ <path d="M179 217 195 239 216 217" stroke="#ffda70" stroke-width="2" fill="none"/>
+ <circle cx="195" cy="239" r="5" stroke="#ffd270" stroke-width="2" fill="#f6872f"/>
+ <path d="M176 286Q202 290 224 286V296H176Z" fill="#2c201d"/><rect x="191" y="287" width="13" height="9" rx="3" fill="#eeb853"/>
+ <path d="M182 204Q169 208 160 216Q153 221 161 247L166 268 155 314Q174 322 185 309L189 281Z" fill="#df4b0b"/>
+ <path d="M185 205L176 207 162 233 175 235 166 241 189 282Z" fill="#ff731a"/>
+ <path d="M216 204Q233 210 241 221L234 267 243 314Q218 324 200 310L203 280Z" fill="#e95008"/>
+ <path d="M216 201L224 205 232 232 220 234 228 241 203 281Z" fill="#ff7620"/>
+ <path d="M218 290 233 287" stroke="#b6370b" stroke-width="4"/>
+ <circle cx="211" cy="281" r="3.6" fill="#ffc065"/>
+</g>
+<g class="head"><g transform="translate(57 52) scale(.23)">
+ <image width="1254" height="1254" href="_PHOTO_" clip-path="url(#cabeca)"/>
+ <defs><linearGradient id="skin"><stop stop-color="#ffa175"/><stop offset=".65" stop-color="#ffab7f"/><stop offset="1" stop-color="#ffa375"/></linearGradient></defs>
+<g class="sorriso"><path fill="#a3331f" d="M487 572Q487 560 508 562Q551 565 588 548Q609 539 602 557C584 619 519 626 487 572Z"/><path fill="#fff6eb" d="M497 564Q544 569 595 549L587 566Q547 582 507 578Z"/><path fill="#f27860" d="M518 598Q534 585 571 595Q548 613 518 598Z"/></g>
+<g class="piscada"><path fill="url(#skin)" d="M399 393Q444 322 491 398Q525 464 505 498Q483 517 442 507L420 464L416 420ZM556 477Q560 382 627 362Q685 352 716 393L681 430L677 472Q675 531 565 509Z"/>
+<g fill="none" stroke="#512217" stroke-width="16" stroke-linecap="round"><path d="M416 427Q451 479 496 441M579 441Q640 479 684 418"/></g></g>
+</g></g>
+<g class="foreL"><use href="#punho"/></g>
+<g class="foreR"><use href="#punho" transform="scale(-1 1)"/></g>
+<g class="handL"><use class="open" href="#aberta"/><use class="rest" href="#relax"/></g>
+<g class="handR"><g transform="scale(-1 1)"><use class="open" href="#aberta"/><use class="rest" href="#relax"/></g></g>
+</g></svg>

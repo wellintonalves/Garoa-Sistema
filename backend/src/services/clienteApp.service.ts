@@ -44,85 +44,61 @@ export class ClienteAppService {
     return `BARBEARIA:${barbeariaId}`;
   }
 
+  static async criarClienteConfirmado(dados: Omit<DadosCadastroCliente,'senha'> & {senhaHash:string}) {
+    await this.registrar({...dados,senha:''},dados.senhaHash);
+  }
+
   /** Cadastro global de cliente (sem barbearia fixa) */
-  static async registrar(dados: DadosCadastroCliente): Promise<RespostaAuthCliente> {
+  static async registrar(dados: DadosCadastroCliente,hashConfirmado?:string): Promise<RespostaAuthCliente> {
     const aceite = registrarAceiteDocumentos(dados.aceiteDocumentos, 'CADASTRO_CLIENTE');
-    dados.email = dados.email.trim().toLowerCase();
+    const email = dados.email.trim().toLowerCase();
+    if (!email || !dados.nome.trim()) throw new ErroDeNegocio('Confira o nome e o e-mail.');
     const dataNascimento = normalizarDataNascimento(dados.dataNascimento);
-    // Verifica se email já existe como cliente global (barbeariaId null)
-    const existente = await prisma.usuario.findFirst({
-      where: { email: dados.email, barbeariaId: null, papel: 'CLIENTE' },
-      include: { cliente: true }
-    });
-
-    if (existente) {
-      if (existente.emailVerificado) {
-        throw new Error('Este email já está cadastrado');
-      } else {
-        // Atualiza a senha e dados do usuário existente não verificado
-        const senhaHash = await bcrypt.hash(dados.senha, authConfig.saltRounds);
-        await prisma.usuario.update({
-          where: { id: existente.id },
-          data: { nome: dados.nome, senha: senhaHash, ...aceite }
-        });
-
-        if (existente.cliente) {
-          await prisma.cliente.update({
-            where: { id: existente.cliente.id },
-            data: {
-              ...(dados.telefone ? { telefone: dados.telefone } : {}),
-              dataNascimento,
-            }
-          });
-        }
-
-        const payload: ClienteJWT = {
-          clienteId: existente.cliente!.id,
-          usuarioId: existente.id,
-          nome: dados.nome,
-          email: existente.email,
-        };
-
-        const token = jwt.sign(
-          { ...payload },
-          authConfig.secretCliente as jwt.Secret,
-          { expiresIn: authConfig.expiresIn } as jwt.SignOptions
-        );
-
-        if (dados.barbeariaId) {
-          try {
-            await this.conectarBarbearia(existente.cliente!.id, dados.barbeariaId, dados.codigoIndicacao);
-          } catch (e) {
-            console.error('[Registro Cliente] Erro ao conectar barbearia via convite:', e);
-          }
-        }
-
-        return { token, cliente: payload, isNovo: false };
+    const senha = hashConfirmado ?? await bcrypt.hash(dados.senha, authConfig.saltRounds);
+    // A chave composta permite vários NULLs. A leitura e ambas as gravações
+    // precisam compartilhar a transação, inclusive em instâncias diferentes.
+    const { usuario, cliente, isNovo } = await executarSerializavel(async tx => {
+      const contas = await tx.$queryRaw<{ id: string; emailVerificado: boolean; clienteId: string | null; senha: string; emCurso: boolean }[]>(Prisma.sql`
+        SELECT u.id, u."emailVerificado", c.id AS "clienteId", u.senha,
+          (u."codigoExpiracao" > (NOW() AT TIME ZONE 'UTC')
+            OR u."createdAt" > (NOW() AT TIME ZONE 'UTC') - INTERVAL '10 minutes') AS "emCurso"
+        FROM usuarios u LEFT JOIN clientes c ON c."usuarioId" = u.id
+        WHERE u.papel = 'CLIENTE' AND u."barbeariaId" IS NULL
+          AND lower(btrim(u.email)) = ${email}
+        LIMIT 2
+      `);
+      const anterior = contas[0];
+      if (contas.length > 1 || anterior?.emailVerificado) {
+        throw new ErroDeNegocio('Este email já está cadastrado. Entre ou recupere sua senha.', 409);
       }
-    }
-
-    const senhaHash = await bcrypt.hash(dados.senha, authConfig.saltRounds);
-
-    // Cria usuario global (sem barbeariaId)
-    const usuario = await prisma.usuario.create({
-      data: {
-        ...aceite,
-        nome: dados.nome,
-        email: dados.email,
-        senha: senhaHash,
-        papel: 'CLIENTE',
-        barbeariaId: null,
-      },
-    });
-
-    // Cria registro de cliente
-    const cliente = await prisma.cliente.create({
-      data: {
-        usuarioId: usuario.id,
-        barbeariaId: null,
-        telefone: dados.telefone || null,
-        dataNascimento,
-      },
+      // Uma segunda tentativa durante a confirmação não pode substituir a
+      // senha escolhida na primeira nem modificar os dados em trânsito.
+      if (!hashConfirmado && anterior?.emCurso && anterior.clienteId) {
+        if (!await bcrypt.compare(dados.senha, anterior.senha)) {
+          throw new ErroDeNegocio('Cadastro em andamento. Use a senha escolhida no primeiro envio.', 409);
+        }
+        const usuario = await tx.usuario.findUniqueOrThrow({ where: { id: anterior.id } });
+        return { usuario, cliente: { id: anterior.clienteId }, isNovo: false };
+      }
+      const dadosUsuario = { nome: dados.nome.trim(), email, senha, ...aceite,
+        ...(hashConfirmado ? {emailVerificado:true, codigoExpiracao:null, codigoVerificacao:null} : {}) };
+      const usuario = anterior
+        ? await tx.usuario.update({ where: { id: anterior.id }, data: dadosUsuario })
+        : await tx.usuario.create({ data: { ...dadosUsuario, papel: 'CLIENTE', barbeariaId: null } });
+      const cliente = anterior?.clienteId
+        ? await tx.cliente.update({
+            where: { id: anterior.clienteId },
+            data: { ...(dados.telefone ? { telefone: dados.telefone } : {}), dataNascimento },
+          })
+        : await tx.cliente.create({
+            data: { usuarioId: usuario.id, barbeariaId: null, telefone: dados.telefone || null, dataNascimento },
+          });
+      return { usuario, cliente, isNovo: !anterior };
+    }).catch((err: unknown) => {
+      if (err instanceof Prisma.PrismaClientKnownRequestError && ['P2034', 'P2002'].includes(err.code)) {
+        throw new ErroDeNegocio('Cadastro em andamento. Confira seu e-mail ou tente novamente.', 409);
+      }
+      throw err;
     });
 
     const payload: ClienteJWT = {
@@ -146,7 +122,7 @@ export class ClienteAppService {
       }
     }
 
-    return { token, cliente: payload, isNovo: true };
+    return { token, cliente: payload, isNovo };
   }
 
   /** Login do cliente */

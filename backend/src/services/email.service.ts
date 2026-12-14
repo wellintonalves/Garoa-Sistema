@@ -13,10 +13,9 @@ export class EmailService {
     }
 
     if (!resend) {
-      console.warn('[EmailService] RESEND_API_KEY não configurado. Email de verificação não enviado.');
-      return;
+      throw new Error('Envio de código indisponível.');
     }
-    await resend.emails.send({
+    const { error } = await resend.emails.send({
       from: 'Garoa Sistema <noreply@valenbarber.com.br>',
       to: email,
       subject: 'Seu código de verificação — Garoa Sistema',
@@ -29,7 +28,7 @@ export class EmailService {
           </div>
           <div style="padding: 40px 32px;">
             <p style="margin: 0 0 8px; font-size: 16px; font-weight: 600; color: #F5F5F5;">
-              Olá, ${nome}!
+              Olá, ${nome.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}!
             </p>
             <p style="margin: 0 0 32px; font-size: 14px; color: #737373; line-height: 1.6;">
               Use o código abaixo para confirmar seu email. O prazo é de até <strong style="color: #F5F5F5;">10 minutos</strong> a partir da primeira solicitação. Reenvios não prolongam esse prazo.
@@ -51,6 +50,7 @@ export class EmailService {
         </div>
       `,
     });
+    if (error) throw new Error('Falha ao enviar o código.');
   }
 
   static async enviarCodigoRecuperacaoSenha(email: string, nome: string, codigo: string): Promise<void> {

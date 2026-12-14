@@ -1,7 +1,7 @@
 // Controller de autenticação
 import { Request, Response, NextFunction } from 'express';
 import { AuthService } from '../services/auth.service';
-import { VerificacaoService } from '../services/verificacao.service';
+import { CadastroPendente } from '../services/cadastroPendente.service';
 
 export class AuthController {
   /** POST /auth/login */
@@ -26,26 +26,9 @@ export class AuthController {
   /** POST /auth/register */
   static async registrar(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const { nome, senha, papel, barbeariaId } = req.body;
-      const email = req.body.email?.trim().toLowerCase();
-
-      if (!nome || !email || !senha) {
-        res.status(400).json({ erro: 'Nome, email e senha são obrigatórios' });
-        return;
-      }
-
-      if (senha.length < 6) {
-        res.status(400).json({ erro: 'A senha deve ter pelo menos 6 caracteres' });
-        return;
-      }
-
-      // O serviço fixa o papel de proprietário e exige uma nova barbearia.
-      const resultado = await AuthService.registrar({ nome, email, senha, papel, barbeariaId, aceiteDocumentos: req.body.aceiteDocumentos });
-
-      // Envia o código de verificação após criar o usuário
-      await VerificacaoService.enviarCodigo(resultado.usuario.id);
-
-      res.status(201).json(resultado);
+      const id = await CadastroPendente.iniciar('ADMIN', req.body);
+      // Compatibilidade com versões instaladas que esperam o identificador antigo.
+      res.status(202).json({ cadastroId: id, usuario: {id} });
     } catch (error) {
       next(error);
     }

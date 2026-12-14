@@ -3,41 +3,18 @@ import { Response } from 'express';
 import { ClienteAppService } from '../services/clienteApp.service';
 import { ClienteAuthRequest } from '../types';
 import { Request, NextFunction } from 'express';
-import { VerificacaoService } from '../services/verificacao.service';
+import { CadastroPendente } from '../services/cadastroPendente.service';
 import { ErroDeNegocio } from '../lib/erros';
 
 export class ClienteAppController {
   /** POST /cliente/register */
-  static async registrar(req: Request, res: Response): Promise<void> {
+  static async registrar(req: Request, res: Response, next: NextFunction): Promise<void> {
     try {
-      const { nome, email, senha, telefone, dataNascimento, barbeariaId, codigoIndicacao } = req.body;
-
-      if (!nome || !email || !senha || !dataNascimento) {
-        res.status(400).json({ erro: 'Nome, email, senha e data de nascimento são obrigatórios' });
-        return;
-      }
-
-      if (senha.length < 6) {
-        res.status(400).json({ erro: 'A senha deve ter pelo menos 6 caracteres' });
-        return;
-      }
-
-      const resultado = await ClienteAppService.registrar({ nome, email, senha, telefone, dataNascimento, barbeariaId, codigoIndicacao, aceiteDocumentos: req.body.aceiteDocumentos });
-
-      // Tenta enviar o email mas não bloqueia o cadastro se falhar
-      try {
-        await VerificacaoService.enviarCodigo(resultado.cliente.usuarioId);
-      } catch (emailErro) {
-        console.error('[Registro Cliente] Erro ao enviar email de verificação:', emailErro);
-      }
-
-      res.status(resultado.isNovo ? 201 : 200).json({
-        mensagem: resultado.isNovo ? 'Código enviado para seu email' : 'Código reenviado para seu email',
-        usuarioId: resultado.cliente.usuarioId
-      });
+      const id = await CadastroPendente.iniciar('CLIENTE', req.body);
+      // Compatibilidade com versões instaladas que esperam o identificador antigo.
+      res.status(202).json({ cadastroId: id, usuarioId: id });
     } catch (error) {
-      const mensagem = error instanceof Error ? error.message : 'Erro ao registrar';
-      res.status(400).json({ erro: mensagem });
+      next(error);
     }
   }
 
